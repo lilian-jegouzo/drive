@@ -1,5 +1,5 @@
 /* DRIVE · la voiture en 3D, pilotée par le défilement.
-   Un SUV coupé bleu nuit sans marque (modèle 3D libre de droits, logos retirés), avec un habitacle détaillé en cuir noir.
+   Un SUV électrique bleu foncé sans marque (modèle 3D libre de droits, logos retirés), habitacle tout en noir (cuir, tissu, laqué).
    La caméra suit un trajet : extérieur, entrée par la vitre conducteur, siège conducteur,
    siège arrière gauche (intervieweur), siège arrière droit (invité). */
 import * as THREE from 'three';
@@ -67,7 +67,7 @@ sol.rotation.x = -Math.PI/2; sol.position.y = .002; sol.receiveShadow = true; sc
 
 /* ---------- La voiture : modèle 3D (sans logos, plaques DRIVE, intérieur noir) ---------- */
 const P = o => new THREE.MeshPhysicalMaterial(o);
-const peinture = P({color:'#08101f', metalness:.62, roughness:.3, clearcoat:1, clearcoatRoughness:.03}); // bleu nuit, presque noir
+const peinture = P({color:'#0a1838', metalness:.7, roughness:.3, clearcoat:1, clearcoatRoughness:.025, side:THREE.DoubleSide}); // bleu foncé métallisé
 const vitre = P({color:'#0b0c0e', metalness:.1, roughness:.02, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.86, side:THREE.DoubleSide, depthWrite:false});
 // Matières « de près » : un seul correctif de shader qui ajoute
 //  - les ombres de contact cuites dans les couleurs de sommets (elles assombrissent aussi les reflets,
@@ -112,12 +112,13 @@ function matiere(m, {ao = true, grain = 0, freq = 160, paillettes = 0} = {}){
   m.customProgramCacheKey = () => `detail-${ao}-${grain}-${freq}-${paillettes}`;
   return m;
 }
-matiere(peinture, {paillettes:.35}); // ombres de contact cuites dans les sommets de la carrosserie
+matiere(peinture, {ao:false, paillettes:.35}); // paillettes métalliques sous le vernis
 
 // Écrans de bord : l'écran central et le combiné d'instruments, dessinés aux couleurs de DRIVE.
 // Les deux dalles sont plus larges que leur texture (2,7:1 pour 2:1) : on dessine dans un repère élargi.
+// L'écran incurvé (« Incurve ») réunit les deux : combiné côté conducteur, écran central côté passager (4:1).
 function ecranTexture(type){
-  const W = 1024, H = 512, LW = 1382, kx = W / LW;
+  const large = type === 'Incurve', W = large ? 2048 : 1024, H = 512, LW = large ? 2400 : 1382, kx = W / LW;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.flipY = false;
   const police = (p, t) => `${p} ${t}px Archivo, "Helvetica Neue", Arial, sans-serif`;
@@ -135,7 +136,15 @@ function ecranTexture(type){
   const dessiner = () => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     g.setTransform(kx, 0, 0, 1, 0, 0);
-    if (type === 'Ecran'){
+    if (large){ // combiné réduit à gauche, écran central décalé à droite
+      g.save(); g.translate(0, 72); g.scale(.72, .72); compteurs(); g.restore();
+      g.fillStyle = '#16191e'; g.fillRect(1010, 40, 3, H - 80);
+      g.save(); g.translate(1040, 0); ecran(); g.restore();
+    } else if (type === 'Ecran') ecran(); else compteurs();
+    tex.needsUpdate = true;
+  };
+  function ecran(){
+    {
       // carte : rues fines, itinéraire blanc
       const fond = g.createLinearGradient(0, 0, 0, H); fond.addColorStop(0, '#0d0f13'); fond.addColorStop(1, '#050608'); g.fillStyle = fond; g.fillRect(24, 24, 740, H - 48);
       g.save(); g.beginPath(); g.rect(24, 24, 740, H - 48); g.clip(); g.lineCap = 'round';
@@ -153,21 +162,23 @@ function ecranTexture(type){
         g.font = police('500', 30); g.fillStyle = '#7d838c'; g.fillText(a, 814, 342 + i * 62);
         g.font = police('700', 34); g.fillStyle = '#fff'; g.fillText(b, 1010, 342 + i * 62);
       });
-    } else {
+    }
+  }
+  function compteurs(){
+    {
       // combiné : puissance à gauche, vitesse à droite, DRIVE au centre
       jauge(300, 262, 215, .18, '18', '% puissance', '#5fb3ff');
       jauge(1082, 262, 215, .32, '50', 'km/h', '#fff');
       titre(600, 230, 64);
       g.textAlign = 'center'; g.font = police('600', 30); g.fillStyle = '#9aa0a8'; g.fillText('REC 00:42:17', 691, 290); g.textAlign = 'left';
     }
-    tex.needsUpdate = true;
-  };
+  }
   dessiner(); document.fonts && document.fonts.load('900 64px Archivo').then(dessiner, () => {});
   return tex;
 }
 
 const voiture = new THREE.Group(); scene.add(voiture);
-const places = {conducteur:{x:.1, z:.4}, interview:{x:.92, z:.42}, invite:{x:.92, z:-.42}}; // centres des sièges (repère de la voiture)
+const places = {conducteur:{x:-.05, z:.39}, interview:{x:.9, z:.42}, invite:{x:.9, z:-.42}}; // centres des sièges (repère de la voiture)
 const vitres = [];
 const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const echec = e => { console.error(e); document.body.classList.add('sans-3d'); };
@@ -182,60 +193,85 @@ function ecranSur(o, mt, type){
   o.castShadow = false;
   return new THREE.MeshPhysicalMaterial({color:'#000', emissive:'#fff', emissiveIntensity:.95, emissiveMap:t, roughness:.08, clearcoat:1, clearcoatRoughness:.03, envMapIntensity:.5});
 }
-function habiller(m, regle){
+
+// Textures de détail haute définition (1024 px, raccordables) : grain du cuir pleine fleur et tissage fin
+const chargeurTex = new THREE.TextureLoader();
+const detail = f => { const t = chargeurTex.load((window.DRIVE_TEX || {})[f] || 'assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const TX = {cuir:detail('cuir_n.jpg'), cuirR:detail('cuir_r.jpg'), tissu:detail('tissu_n.jpg')};
+// la texture de détail suit le placage de la texture d'origine (même décalage), répétée k fois
+function calque(t, ref, k){
+  const c = t.clone(), R = ref ? ref.repeat : new THREE.Vector2(1, 1), O = ref ? ref.offset : new THREE.Vector2();
+  c.repeat.set(R.x * k, R.y * k); c.offset.set(O.x * k, O.y * k); return c;
+}
+// Toutes les matières passent en « physiques » (vernis, reflets veloutés du cuir, métal brossé…)
+function physique(mt, o = {}){
+  const p = new THREE.MeshPhysicalMaterial({name:mt.name, map:mt.map, color:mt.color.clone(), roughness:mt.roughness, metalness:mt.metalness,
+    alphaTest:mt.alphaTest, transparent:mt.transparent, side:THREE.DoubleSide});
+  const {teinte, ...reste} = o;
+  if (teinte !== undefined) p.color.multiplyScalar(Math.pow(teinte, 2.2)); // teinte donnée en valeur perçue (sRGB)
+  Object.assign(p, reste);
+  return p;
+}
+const cuir = (mt, teinte, k) => physique(mt, {teinte, roughness:1, metalness:0, roughnessMap:calque(TX.cuirR, mt.map, k),
+  normalMap:calque(TX.cuir, mt.map, k), normalScale:new THREE.Vector2(.9, .9), sheen:.35, sheenRoughness:.45, sheenColor:new THREE.Color('#2a2a2c'), envMapIntensity:.7});
+const tissu = (mt, teinte, k, r = .95) => physique(mt, {teinte, roughness:r, metalness:0, normalMap:calque(TX.tissu, mt.map, k), normalScale:new THREE.Vector2(.6, .6), sheen:.25, sheenRoughness:.8, sheenColor:new THREE.Color('#202022')});
+// Pièces de l'habitacle (repérées par le nom de l'objet) : tout passe en noir
+const INTERIEUR = /^(Sal|Seat|St|Torp|Pol|Top0|Bay|Trunk2|Fl2|Fr2|Rl2|Rr2|Rpbsw|Symb|Steersymb)/;
+const cache = new Map();
+function regle(o, mt){
+  const nom = (o.name && !/^mesh_/.test(o.name) ? o.name : o.parent && o.parent.name) || '', n = (mt.name || '').replace(/Mtl$/, ''), dedans = INTERIEUR.test(nom);
+  // matières propres à un objet
+  if (n === 'Symb1') return ecranSur(o, mt, 'Incurve');
+  if (n === 'Rpbsw0041' && nom === 'Rpbsw0041') return cuir(mt, .8, 30); // jante du volant
+  const cle = n + (dedans ? '|i' : '|e');
+  if (cache.has(cle)) return cache.get(cle);
+  let r = mt;
+  switch (n){
+    case 'Kapot11': r = peinture; break;
+    case 'Wind1': case 'Rl31': case 'Fr31': r = vitre; break;
+    case 'Optglass0011': r = P({color:'#ffffff', metalness:0, roughness:0, clearcoat:1, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}); break; // optiques
+    case 'Fr20031': r = P({color:'#c9ccd2', metalness:1, roughness:.02}); break; // rétroviseurs
+    case 'Rpbsw0031': r = dedans ? P({color:'#9fa3a9', metalness:1, roughness:.3, side:THREE.DoubleSide}) // aluminium satiné
+                                 : P({color:'#e8eaee', metalness:1, roughness:.05, side:THREE.DoubleSide}); break; // chrome
+    case 'Fr20071': r = cuir(mt, .14, 40); break; // cuir pleine fleur noir (sièges, accoudoirs, planche de bord)
+    case 'Seat0051': r = cuir(mt, .17, 14); break; // cuir perforé des assises
+    case 'St1': r = P({color:'#060607', metalness:0, roughness:.05, clearcoat:1, clearcoatRoughness:.02, side:THREE.DoubleSide}); break; // noir laqué
+    case 'Kapot20011': r = dedans ? physique(mt, {teinte:.42, roughness:.6, metalness:0}) : physique(mt, {roughness:.42, clearcoat:.3, clearcoatRoughness:.15}); break;
+    case 'Kapot20021': r = dedans ? tissu(mt, .6, 30) : physique(mt, {roughness:.4}); break; // ciel de toit en tissu noir
+    case 'Vnehka0041': r = dedans ? tissu(mt, .14, 20) : physique(mt, {roughness:.5}); break;
+    case 'Fr20011': r = dedans ? tissu(mt, .75, 30, 1) : physique(mt, {roughness:.6}); break; // moquette, garnitures
+    case 'Pol0031': r = tissu(mt, .8, 30, 1); break; // tapis de sol
+    case 'Rpbsw0041': r = physique(mt, {teinte:dedans ? .7 : 1, roughness:.5, metalness:0, sheen:.15, sheenRoughness:.6}); break; // plastiques moussés
+    case 'Fr20041': r = physique(mt, {metalness:.6, roughness:.4}); break; // grilles de haut-parleurs
+    case 'Dno1': r = physique(mt, {roughness:.85, metalness:0}); break;
+    case 'Sal1': r = physique(mt, {teinte:.6, roughness:.45, metalness:0}); break;
+    case 'Wheel0011': r = physique(mt, {teinte:.72, metalness:.85, roughness:.28, clearcoat:.5, clearcoatRoughness:.1}); break; // jantes alliage
+    case 'Wheel1': r = physique(mt, {roughness:.85, metalness:0}); break; // pneus
+    case 'Trunkwind0011': r = physique(mt, {emissive:new THREE.Color('#ff2020'), emissiveIntensity:.5, roughness:.15, clearcoat:1}); break; // feux arrière
+    case 'Vnehka0101': case 'Vnehka0091': case 'Vnehka0081': case 'Vnehka1':
+      r = physique(mt, {roughness:.4, metalness:0}); r.userData.sansAO = true; break; // plaques DRIVE et supports (empilés : pas d'ombre cuite)
+    default: r = physique(mt, {roughness:Math.max(.35, mt.roughness), metalness:Math.min(mt.metalness, .2)});
+  }
+  if (r !== peinture && r !== vitre && !r.userData.sansAO && o.geometry.attributes.color && !r.transparent) matiere(r);
+  cache.set(cle, r); return r;
+}
+
+// La voiture : SUV électrique (modèle libre de droits, logos et monogrammes retirés), bleu foncé, habitacle noir
+chargeur.load(window.DRIVE_GLB || 'assets/modeles/voiture.glb', gltf => {
+  const m = gltf.scene;
+  m.rotation.y = -Math.PI/2; // l'avant vers -x, le conducteur côté +z
   m.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    const nouv = mats.map(mt => regle(o, mt, mt.name || ''));
-    o.material = Array.isArray(o.material) ? nouv : nouv[0];
-  });
-}
-
-// 1. La carrosserie (GLC sans logos, plaques DRIVE), peinte en bleu nuit ; son intérieur d'origine est remplacé
-let carrosseriePrete = false, habitaclePret = false;
-const pret = () => { if (carrosseriePrete && habitaclePret) window.__voiturePrete = true; };
-chargeur.load(window.DRIVE_GLB || 'assets/modeles/carrosserie.glb', gltf => {
-  const m = gltf.scene;
-  m.rotation.y = -Math.PI/2; // l'avant vers -x, le conducteur côté +z
-  habiller(m, (o, mt, n) => {
-    if (n.startsWith('Blue paint')){ peinture.side = THREE.DoubleSide; if (params.has('xray')){ peinture.transparent = true; peinture.opacity = .25; peinture.depthWrite = false; } return peinture; }
-    if (n === 'Interior' || n === 'Ecran' || n.startsWith('Compteur')){ o.visible = false; return mt; }
-    if (n === 'Glass'){ vitres.push(o); o.castShadow = false; o.renderOrder = 3; return vitre; }
-    if (n === 'Grates'){ mt.transparent = false; mt.alphaTest = .5; mt.side = THREE.DoubleSide; }
-    if (n === 'Lights'){ mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.2, .2, .2); }
-    if (n === 'Wheel') mt.color.setScalar(.55);
-    if (n === 'Body') mt.side = THREE.DoubleSide; // l'envers des portières, vu depuis l'habitacle
-    if (o.geometry.attributes.color && mt !== peinture) matiere(mt);
-    if (params.has('xray')){ mt.transparent = true; mt.opacity = .25; mt.depthWrite = false; }
-    return mt;
+    o.material = regle(o, o.material);
+    if (o.material === vitre){ vitres.push(o); o.castShadow = false; o.renderOrder = 3; }
+    if (params.has('xray') && o.material === peinture){ peinture.transparent = true; peinture.opacity = .25; peinture.depthWrite = false; }
   });
   voiture.add(m);
-  // posée au sol, centrée entre les essieux
+  // posée au sol, centrée
   m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true);
   m.position.y -= bb.min.y; m.position.x -= (bb.min.x + bb.max.x)/2; m.position.z -= (bb.min.z + bb.max.z)/2;
-  carrosseriePrete = true; pret();
-}, undefined, echec);
-
-// 2. L'habitacle détaillé (sièges, planche de bord, volant, contre-portes, ciel de toit), recalé dans la carrosserie
-const cabine = new THREE.Group(); voiture.add(cabine);
-const coupes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), +(params.get('coupe') || 1.38))]; renderer.localClippingEnabled = true;
-{ const k = (params.get('hab') || '.08,-.16,.02,1,.9,.86').split(',').map(Number);
-  cabine.position.set(k[0], k[1], k[2]); cabine.scale.set(k[3], k[4], k[5]); }
-chargeur.load(window.DRIVE_HAB || 'assets/modeles/habitacle.glb', gltf => {
-  const m = gltf.scene;
-  m.rotation.y = -Math.PI/2; m.position.set(.467, .0565, -.038);
-  habiller(m, (o, mt, n) => {
-    if (n.startsWith('interiordfs_0')) return ecranSur(o, mt, 'Ecran');
-    if (n.startsWith('interiordfs_1')) return ecranSur(o, mt, 'Compteurs');
-    if (/^(interiordfs\.|plastic5_18|leather02_weave_32|leather02_weave_2\.)/.test(n)){ o.visible = false; return mt; } // vitre noire et pictos posés devant les écrans d'origine
-    if (o.geometry.attributes.color) matiere(mt); // ombres de contact
-    mt.clippingPlanes = coupes; // le coffre du modèle d'origine dépasserait sous la lunette fuyante
-    if (/^(plastic5_2\.|plastic5_17|plastic5_12|ptn_leather|leather02_weave_(0|10|8|12|14|15|20)\.)/.test(n)) mt.envMapIntensity = .55; // cuir
-    return mt;
-  });
-  cabine.add(m);
-  habitaclePret = true; pret();
+  window.__voiturePrete = true;
 }, undefined, echec);
 
 /* ---------- Trajet de la caméra ---------- */
