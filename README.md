@@ -1,6 +1,6 @@
 # DRIVE · site web
 
-Le site du podcast DRIVE : https://lilian-jegouzo.github.io/drive/
+Le site du podcast DRIVE : https://drivelemedia.fr/
 
 Site statique (HTML, CSS, JavaScript), sans outil à installer, hébergé gratuitement par GitHub Pages. Chaque modification enregistrée sur la branche `main` est en ligne en 1 à 2 minutes.
 
