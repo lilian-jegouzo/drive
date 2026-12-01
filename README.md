@@ -1,6 +1,6 @@
 # DRIVE · site web
 
-Le site du podcast DRIVE : https://drivelemedia.fr/
+Le site du média DRIVE : https://drivelemedia.fr/
 
 Site statique (HTML, CSS, JavaScript), sans outil à installer, hébergé gratuitement par GitHub Pages. Chaque modification enregistrée sur la branche `main` est en ligne en 1 à 2 minutes.
 
@@ -24,8 +24,11 @@ Depuis le navigateur : ouvrir `contenu.js` sur GitHub, cliquer sur le crayon, mo
 
 ## Fichiers
 
-- `index.html` : la page d'accueil
-- `style.css` : l'apparence
-- `site.js` : affiche le contenu de `contenu.js`
+- `index.html` : la page d'accueil (le média, le format, la voiture, épisodes, articles, réseaux, ressources, contact)
+- `style.css` : l'apparence (blanc et bleu nuit, police Archivo)
+- `site.js` : affiche le contenu de `contenu.js`, le menu, les animations au défilement et le formulaire de contact
 - `hero3d.js` : le mot DRIVE en 3D (Three.js, police Archivo Expanded Black, penché à 12,4°)
-- `assets/` : logo, favicon, image de partage, glyphes 3D, Three.js
+- `voiture.js` : la voiture 3D pilotée par le défilement (chargée quand on s'en approche)
+- `reseaux3d.js` : les logos des réseaux en chrome 3D
+- `assets/photos/` : les photos (Unsplash, libres de droits), en WebP et JPEG à plusieurs tailles
+- `assets/` : logo, favicon, image de partage, glyphes 3D, modèle de la voiture, Three.js

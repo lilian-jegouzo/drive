@@ -10,7 +10,7 @@ window.DRIVE = {
   /* Logo : 'vitesse' (D penché) ou 'droit' (D droit) */
   logo: 'vitesse',
 
-  /* Matière du DRIVE 3D en haut de page : 'chrome' ou 'bicolore' (chrome et noir) */
+  /* Matière du DRIVE 3D en haut de page : 'chrome' ou 'bicolore' (chrome et bleu nuit) */
   matiere: 'chrome',
 
   /* Liens des réseaux. Laisser '' tant que le compte n'existe pas : le lien est alors masqué. */
@@ -42,12 +42,14 @@ window.DRIVE = {
 
   /* ARTICLES : chaque article est une page dans le dossier articles/.
      Pour en ajouter un : dupliquer articles/qui-fait-quoi.html, changer le texte,
-     puis ajouter une ligne ici. */
+     puis ajouter une ligne ici. image (facultatif) : une photo du dossier assets/photos,
+     sans la taille ni l'extension (ex. 'assets/photos/cotations'). */
   articles: [
     {
       titre: 'Sales, trading, structuration : qui fait quoi en salle de marché',
       date: '2026-11-24',
       lien: 'articles/qui-fait-quoi.html',
+      image: 'assets/photos/cotations',
       chapo: 'Les trois métiers du front office, expliqués simplement, avant nos premiers épisodes.'
     }
   ],

@@ -1,7 +1,8 @@
-/* DRIVE · la voiture en 3D, pilotée par le défilement.
-   Un SUV électrique bleu foncé sans marque (modèle 3D libre de droits, logos retirés), habitacle tout en noir (cuir, tissu, laqué).
+/* DRIVE · la voiture en 3D, pilotée par le défilement (page d'accueil, section « Montez à bord »).
+   Un SUV électrique bleu nuit sans marque (modèle 3D libre de droits, logos retirés), habitacle tout en noir (cuir, tissu, laqué).
    La caméra suit un trajet : extérieur, entrée par la vitre conducteur, siège conducteur,
-   siège arrière gauche (intervieweur), siège arrière droit (invité). */
+   siège arrière gauche (intervieweur), siège arrière droit (invité).
+   Chargé à la demande par site.js, quand on approche de la section. */
 import * as THREE from 'three';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {MeshoptDecoder} from './assets/vendor/meshopt_decoder.module.js';
@@ -9,7 +10,8 @@ import {EXRLoader} from './assets/vendor/EXRLoader.js';
 import {Reflector} from './assets/vendor/Reflector.js';
 
 const conteneur = document.getElementById('voiture3d');
-const trajet = document.getElementById('trajet');
+const trajet = document.querySelector('.trajet');
+const chargement = document.querySelector('.chargement');
 const etapes = [...document.querySelectorAll('.etape')];
 const fiches = [...document.querySelectorAll('.fiche')];
 const jauge = document.querySelector('.jauge span');
@@ -19,8 +21,13 @@ const params = new URLSearchParams(location.search);
 let renderer;
 try { renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:params.has('capture')}); }
 catch (e) { document.body.classList.add('sans-3d'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Netteté : sur ordinateur on calcule l'image en plus haute définition que l'écran (anticrénelage),
+// puis on redescend tout seul si la machine peine à suivre.
+const fin = matchMedia('(pointer: fine)').matches;
+let densite = Math.min(Math.max(devicePixelRatio, fin ? 1.5 : 1), 2);
+renderer.setPixelRatio(densite);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const anisotropie = renderer.capabilities.getMaxAnisotropy();
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 conteneur.appendChild(renderer.domElement);
 
@@ -43,18 +50,44 @@ new EXRLoader().load(window.DRIVE_HDRI || 'assets/hdri/studio.exr', t => {
   scene.environmentIntensity = 1;
 });
 
+// Studio automobile pour la carrosserie, les vitres et les chromes : plafond sombre, longues bandes lumineuses nettes,
+// sol clair. C'est ce contraste qui fait briller un vernis : des reflets francs et bien dessinés le long des flancs.
+function studioAuto(){
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 64, 32), new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false,
+    vertexShader:'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader:`varying vec3 vD; void main(){ float y = vD.y;
+      vec3 haut = vec3(.015, .017, .022), horizon = vec3(.2, .21, .23), sol = vec3(.62, .63, .65);
+      vec3 c = y > 0. ? mix(horizon, haut, smoothstep(0., .45, y)) : mix(horizon, sol, smoothstep(0., .05, -y));
+      gl_FragColor = vec4(c, 1.); }`})));
+  const bande = (w, h, k, pos, vise) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(1, 1, 1).multiplyScalar(k), side:THREE.DoubleSide}));
+    m.position.set(...pos); m.lookAt(...vise); s.add(m); };
+  bande(11, .7, 9, [0, 6, 1.3], [0, 0, 1.3]); bande(11, .7, 9, [0, 6, -1.3], [0, 0, -1.3]);  // deux rampes au plafond, dans l'axe
+  bande(7, 2.6, 2.2, [0, 7.5, 0], [0, 0, 0]);                                                   // grande boîte à lumière
+  bande(24, .28, 9, [0, 1.7, 9], [0, 1.7, 0]); bande(24, .28, 9, [0, 1.7, -9], [0, 1.7, 0]);    // fils lumineux le long des flancs
+  bande(24, .7, 3.5, [0, 3.6, 9], [0, 1, 0]); bande(24, .7, 3.5, [0, 3.6, -9], [0, 1, 0]);
+  for (const x of [-9, 9]) for (const z of [-4, 4]) bande(.7, 7, 6, [x, 2.5, z], [0, 2.5, 0]);  // verticales avant et arrière
+  bande(14, .35, 5, [-9, 2.2, 0], [0, 2.2, 0]); bande(14, .35, 5, [9, 2.2, 0], [0, 2.2, 0]);
+  const t = pmrem.fromScene(s, 0, .1, 100).texture;
+  s.traverse(o => { if (o.isMesh){ o.geometry.dispose(); o.material.dispose(); } });
+  return t;
+}
+const envAuto = studioAuto();
+
 const camera = new THREE.PerspectiveCamera(36, 1, .03, 100);
 
 // Lumières
-const ciel = new THREE.HemisphereLight(0xffffff, 0xd8d8d8, .9); scene.add(ciel);
+const ciel = new THREE.HemisphereLight(0xffffff, 0xd8d8d8, .6); scene.add(ciel);
 const soleil = new THREE.DirectionalLight(0xffffff, 2.4); soleil.position.set(-3, 8, 4);
-soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.radius = 8; soleil.shadow.bias = -.0004;
+soleil.castShadow = true; soleil.shadow.mapSize.set(4096, 4096); soleil.shadow.radius = 8; soleil.shadow.bias = -.0003; soleil.shadow.normalBias = .01;
 Object.assign(soleil.shadow.camera, {left:-6, right:6, top:6, bottom:-6, near:1, far:24}); scene.add(soleil);
 const habitacle = new THREE.PointLight(0xfff4e8, 2.2, 3.2, 2); habitacle.position.set(.3, 1.62, 0); scene.add(habitacle);
 const projecteur = new THREE.SpotLight(0xffffff, 0, 3.5, .55, .6, 1.5); scene.add(projecteur); scene.add(projecteur.target);
 
 // Sol de studio brillant : un miroir voilé de blanc, puis les ombres douces par-dessus
-const miroir = new Reflector(new THREE.CircleGeometry(18, 64), {textureWidth:1024, textureHeight:1024, color:0x9a9a9a, clipBias:.003});
+const reflet = fin ? 1536 : 1024;
+const miroir = new Reflector(new THREE.CircleGeometry(18, 64), {textureWidth:reflet, textureHeight:reflet, color:0x9a9a9a, clipBias:.003});
 miroir.rotation.x = -Math.PI/2; scene.add(miroir);
 const voile = new THREE.Mesh(new THREE.CircleGeometry(19, 64), new THREE.ShaderMaterial({
   transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-8, // pas de scintillement avec le miroir au loin
@@ -62,13 +95,14 @@ const voile = new THREE.Mesh(new THREE.CircleGeometry(19, 64), new THREE.ShaderM
   fragmentShader:'varying vec2 v; void main(){ float d = length(v * vec2(.55, 1.)); gl_FragColor = vec4(1., 1., 1., mix(.86, 1., smoothstep(1.8, 5., d))); }'
 }));
 voile.rotation.x = -Math.PI/2; voile.position.y = .001; scene.add(voile);
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({opacity:.28, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-16}));
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({opacity:.2, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-16}));
 sol.rotation.x = -Math.PI/2; sol.position.y = .002; sol.receiveShadow = true; scene.add(sol);
 
 /* ---------- La voiture : modèle 3D (sans logos, plaques DRIVE, intérieur noir) ---------- */
 const P = o => new THREE.MeshPhysicalMaterial(o);
-const peinture = P({color:'#0a1838', metalness:.7, roughness:.3, clearcoat:1, clearcoatRoughness:.025, side:THREE.DoubleSide}); // bleu foncé métallisé
-const vitre = P({color:'#0b0c0e', metalness:.1, roughness:.02, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.86, side:THREE.DoubleSide, depthWrite:false});
+// Peinture : base bleu nuit métallisée (paillettes), sous un vernis épais et parfaitement lisse qui reflète le studio.
+const peinture = P({color:'#0b1f4d', metalness:.85, roughness:.23, clearcoat:1, clearcoatRoughness:0, envMap:envAuto, envMapIntensity:.8, side:THREE.DoubleSide});
+const vitre = P({color:'#0b0c0e', metalness:.1, roughness:0, clearcoat:1, clearcoatRoughness:0, envMap:envAuto, transparent:true, opacity:.86, side:THREE.DoubleSide, depthWrite:false});
 // Matières « de près » : un seul correctif de shader qui ajoute
 //  - les ombres de contact cuites dans les couleurs de sommets (elles assombrissent aussi les reflets,
 //    sinon les joints de portes et les plis des sièges brilleraient comme des surfaces exposées) ;
@@ -112,7 +146,7 @@ function matiere(m, {ao = true, grain = 0, freq = 160, paillettes = 0} = {}){
   m.customProgramCacheKey = () => `detail-${ao}-${grain}-${freq}-${paillettes}`;
   return m;
 }
-matiere(peinture, {ao:false, paillettes:.35}); // paillettes métalliques sous le vernis
+matiere(peinture, {ao:false, paillettes:.2}); // paillettes métalliques sous le vernis
 
 // Écrans de bord : l'écran central et le combiné d'instruments, dessinés aux couleurs de DRIVE.
 // Les deux dalles sont plus larges que leur texture (2,7:1 pour 2:1) : on dessine dans un repère élargi.
@@ -120,7 +154,7 @@ matiere(peinture, {ao:false, paillettes:.35}); // paillettes métalliques sous l
 function ecranTexture(type){
   const large = type === 'Incurve', W = large ? 2048 : 1024, H = 512, LW = large ? 2400 : 1382, kx = W / LW;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.flipY = false;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = anisotropie; tex.flipY = false;
   const police = (p, t) => `${p} ${t}px Archivo, "Helvetica Neue", Arial, sans-serif`;
   const jauge = (cx, cy, R, v, txt, unite, accent) => {
     g.strokeStyle = '#23272e'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
@@ -152,9 +186,9 @@ function ecranTexture(type){
       g.strokeStyle = '#1d2129'; for (let i = 0; i < 30; i++){ g.lineWidth = 3 + r() * 8; g.beginPath(); const x = r() * 760, y = r() * H; g.moveTo(x - 360, y - 220 * (r() - .5)); g.lineTo(x + 360, y + 220 * (r() - .5)); g.stroke(); }
       g.strokeStyle = '#fff'; g.lineWidth = 11; g.beginPath(); g.moveTo(110, H - 30); g.bezierCurveTo(230, 380, 220, 290, 400, 250); g.bezierCurveTo(560, 215, 520, 110, 690, 50); g.stroke();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(400, 250, 19, 0, 7); g.fill(); g.restore();
-      // panneau droit : enregistrement du podcast
+      // panneau droit : enregistrement de l'épisode
       titre(812, 120, 84);
-      g.font = police('500', 32); g.fillStyle = '#9aa0a8'; g.fillText('Le podcast en voiture', 814, 170);
+      g.font = police('500', 32); g.fillStyle = '#9aa0a8'; g.fillText('Le média en voiture', 814, 170);
       g.fillStyle = '#e5322d'; g.beginPath(); g.arc(830, 238, 13, 0, 7); g.fill();
       g.fillStyle = '#fff'; g.font = police('700', 36); g.fillText('REC  00:42:17', 858, 251);
       g.fillStyle = '#1d2129'; g.fillRect(814, 284, 520, 3);
@@ -196,7 +230,7 @@ function ecranSur(o, mt, type){
 
 // Textures de détail haute définition (1024 px, raccordables) : grain du cuir pleine fleur et tissage fin
 const chargeurTex = new THREE.TextureLoader();
-const detail = f => { const t = chargeurTex.load((window.DRIVE_TEX || {})[f] || 'assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const detail = f => { const t = chargeurTex.load((window.DRIVE_TEX || {})[f] || 'assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anisotropie; return t; };
 const TX = {cuir:detail('cuir_n.jpg'), cuirR:detail('cuir_r.jpg'), tissu:detail('tissu_n.jpg')};
 // la texture de détail suit le placage de la texture d'origine (même décalage), répétée k fois
 function calque(t, ref, k){
@@ -229,10 +263,10 @@ function regle(o, mt){
   switch (n){
     case 'Kapot11': r = peinture; break;
     case 'Wind1': case 'Rl31': case 'Fr31': r = vitre; break;
-    case 'Optglass0011': r = P({color:'#ffffff', metalness:0, roughness:0, clearcoat:1, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}); break; // optiques
-    case 'Fr20031': r = P({color:'#c9ccd2', metalness:1, roughness:.02}); break; // rétroviseurs
+    case 'Optglass0011': r = P({color:'#ffffff', metalness:0, roughness:0, clearcoat:1, envMap:envAuto, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}); break; // optiques
+    case 'Fr20031': r = P({color:'#c9ccd2', metalness:1, roughness:.02, envMap:envAuto}); break; // rétroviseurs
     case 'Rpbsw0031': r = dedans ? P({color:'#9fa3a9', metalness:1, roughness:.3, side:THREE.DoubleSide}) // aluminium satiné
-                                 : P({color:'#e8eaee', metalness:1, roughness:.05, side:THREE.DoubleSide}); break; // chrome
+                                 : P({color:'#e8eaee', metalness:1, roughness:.04, envMap:envAuto, side:THREE.DoubleSide}); break; // chrome
     case 'Fr20071': r = cuir(mt, .14, 40); break; // cuir pleine fleur noir (sièges, accoudoirs, planche de bord)
     case 'Seat0051': r = cuir(mt, .17, 14); break; // cuir perforé des assises
     case 'St1': r = P({color:'#060607', metalness:0, roughness:.05, clearcoat:1, clearcoatRoughness:.02, side:THREE.DoubleSide}); break; // noir laqué
@@ -245,9 +279,9 @@ function regle(o, mt){
     case 'Fr20041': r = physique(mt, {metalness:.6, roughness:.4}); break; // grilles de haut-parleurs
     case 'Dno1': r = physique(mt, {roughness:.85, metalness:0}); break;
     case 'Sal1': r = physique(mt, {teinte:.6, roughness:.45, metalness:0}); break;
-    case 'Wheel0011': r = physique(mt, {teinte:.72, metalness:.85, roughness:.28, clearcoat:.5, clearcoatRoughness:.1}); break; // jantes alliage
+    case 'Wheel0011': r = physique(mt, {teinte:.72, metalness:.85, roughness:.24, clearcoat:.6, clearcoatRoughness:.06, envMap:envAuto}); break; // jantes alliage
     case 'Wheel1': r = physique(mt, {roughness:.85, metalness:0}); break; // pneus
-    case 'Trunkwind0011': r = physique(mt, {emissive:new THREE.Color('#ff2020'), emissiveIntensity:.5, roughness:.15, clearcoat:1}); break; // feux arrière
+    case 'Trunkwind0011': r = physique(mt, {emissive:new THREE.Color('#ff2020'), emissiveIntensity:.5, roughness:.1, clearcoat:1, envMap:envAuto}); break; // feux arrière
     case 'Vnehka0101': case 'Vnehka0091': case 'Vnehka0081': case 'Vnehka1':
       r = physique(mt, {roughness:.4, metalness:0}); r.userData.sansAO = true; break; // plaques DRIVE et supports (empilés : pas d'ombre cuite)
     default: r = physique(mt, {roughness:Math.max(.35, mt.roughness), metalness:Math.min(mt.metalness, .2)});
@@ -264,6 +298,7 @@ chargeur.load(window.DRIVE_GLB || 'assets/modeles/voiture.glb', gltf => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
     o.material = regle(o, o.material);
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) o.material[k].anisotropy = anisotropie;
     if (o.material === vitre){ vitres.push(o); o.castShadow = false; o.renderOrder = 3; }
     if (params.has('xray') && o.material === peinture){ peinture.transparent = true; peinture.opacity = .25; peinture.depthWrite = false; }
   });
@@ -271,15 +306,50 @@ chargeur.load(window.DRIVE_GLB || 'assets/modeles/voiture.glb', gltf => {
   // posée au sol, centrée
   m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true);
   m.position.y -= bb.min.y; m.position.x -= (bb.min.x + bb.max.x)/2; m.position.z -= (bb.min.z + bb.max.z)/2;
-  window.__voiturePrete = true;
-}, undefined, echec);
+  ombreContact();
+  modele = true;
+}, e => { if (chargement) chargement.style.setProperty('--p', Math.min(1, e.loaded / (e.total || 5.6e6)).toFixed(3)); }, echec);
+
+// Ombre de contact : la voiture vue d'en dessous, floutée, posée au sol (calculée une fois, la voiture ne bouge pas).
+// Elle ancre les roues et assombrit le dessous de caisse, comme sous une vraie voiture de studio.
+function ombreContact(){
+  const LX = 6.6, LZ = 3.4, H = .9, rx = 1024, rz = Math.round(1024 * LZ / LX);
+  const cible = new THREE.WebGLRenderTarget(rx, rz), cible2 = new THREE.WebGLRenderTarget(rx, rz);
+  const cam = new THREE.OrthographicCamera(-LX/2, LX/2, LZ/2, -LZ/2, 0, H); cam.rotation.x = Math.PI/2; // regarde vers le haut
+  const prof = new THREE.MeshDepthMaterial(); prof.depthTest = prof.depthWrite = false; prof.side = THREE.DoubleSide;
+  prof.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );',
+    'gl_FragColor = vec4( vec3( 0.0 ), pow( 1.0 - fragCoordZ, 1.6 ) * 1.4 );'); };
+  const flou = new THREE.ShaderMaterial({uniforms:{t:{value:null}, d:{value:new THREE.Vector2()}}, depthTest:false,
+    vertexShader:'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }',
+    fragmentShader:`uniform sampler2D t; uniform vec2 d; varying vec2 vU; void main(){ vec4 s = vec4(0.);
+      float w[5]; w[0] = .227; w[1] = .1945; w[2] = .1216; w[3] = .054; w[4] = .0162;
+      s += texture2D(t, vU) * w[0];
+      for (int i = 1; i < 5; i++){ s += texture2D(t, vU + d * float(i)) * w[i]; s += texture2D(t, vU - d * float(i)) * w[i]; }
+      gl_FragColor = s; }`});
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flou), sceneQuad = new THREE.Scene(); sceneQuad.add(quad);
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sc = new THREE.Scene(); sc.overrideMaterial = prof; sc.add(voiture);
+  const alpha = renderer.getClearAlpha(), couleur = renderer.getClearColor(new THREE.Color());
+  renderer.setClearColor(0x000000, 0);
+  renderer.setRenderTarget(cible); renderer.clear(); renderer.render(sc, cam);
+  for (const k of [2.2, 1.2, .6]){ // trois passes de flou, de plus en plus fines
+    flou.uniforms.t.value = cible.texture; flou.uniforms.d.value.set(k / rx, 0); renderer.setRenderTarget(cible2); renderer.render(sceneQuad, ortho);
+    flou.uniforms.t.value = cible2.texture; flou.uniforms.d.value.set(0, k / rz); renderer.setRenderTarget(cible); renderer.render(sceneQuad, ortho);
+  }
+  renderer.setRenderTarget(null); renderer.setClearColor(couleur, alpha);
+  scene.add(voiture); cible2.dispose(); flou.dispose(); quad.geometry.dispose();
+  const plan = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ).rotateX(Math.PI/2),
+    new THREE.MeshBasicMaterial({map:cible.texture, transparent:true, opacity:.92, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-24}));
+  plan.scale.y = -1; plan.position.y = .003; plan.renderOrder = 2; scene.add(plan);
+  window.__debug.contact = plan;
+}
 
 /* ---------- Trajet de la caméra ---------- */
 // Chaque étape : [début, fin] du palier, position de la caméra, point regardé.
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const paliers = [
   {de:0,   a:.05, pos:V(-4.75, 1.45, 4.05), vise:V(.1, .7, 0),    decale:1},  // extérieur, trois-quarts avant
-  {de:.15, a:.2,  pos:V(5.2, 2.15, 6.2),   vise:V(.25, .72, 0),   decale:1.2},  // trois-quarts arrière
+  {de:.15, a:.2,  pos:V(5.5, 2.25, 6.55),  vise:V(.25, .72, 0),   decale:1.05}, // trois-quarts arrière
   {de:.29, a:.29, pos:V(-.1, 1.3, 2.2),    vise:V(-.05, 1.0, .2), decale:0},  // devant la vitre conducteur
   {de:.37, a:.48, pos:V(-.6, 1.32, -.18),  vise:V(.2, 1.0, .43), decale:0, siege:'conducteur'}, // depuis le pare-brise, comme la caméra du tournage
   {de:.525, a:.525, pos:V(.15, 1.45, 0),   vise:V(1.0, .9, 0),    decale:0},                     // entre les sièges avant
@@ -326,6 +396,21 @@ function taille(){
   renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
 }
 addEventListener('resize', taille); taille();
+// On ne dessine que lorsque la section est à l'écran
+let visible = true, modele = false, images = 0;
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }, {rootMargin:'120px 0px'}).observe(trajet);
+// À l'extérieur, la voiture respire doucement et suit la souris (léger mouvement de caméra autour d'elle)
+let sx = 0, sy = 0, mx = 0, my = 0;
+if (fin) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive:true});
+const horloge = new THREE.Clock(), fige = params.has('capture') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const axeY = new THREE.Vector3(0, 1, 0);
+// Si la machine peine (moins de 40 images/s en moyenne), on baisse la définition par paliers
+let chrono = performance.now(), nb = 0;
+function surveille(){
+  const t = performance.now(); nb++;
+  if (t - chrono > 2000){ const ips = nb * 1000 / (t - chrono); nb = 0; chrono = t;
+    if (ips < 40 && densite > 1){ densite = Math.max(1, densite - .25); renderer.setPixelRatio(densite); taille(); } }
+}
 
 const progresCible = () => {
   const r = trajet.getBoundingClientRect(), course = trajet.offsetHeight - innerHeight;
@@ -335,11 +420,19 @@ let p = progresCible();
 const lumiere = new THREE.Vector3();
 const lisse = t => t*t*(3 - 2*t);
 renderer.setAnimationLoop(() => {
+  if (!visible) { chrono = performance.now(); nb = 0; return; }
   const cible = progresCible();
   p += (cible - p) * (params.has('capture') ? 1 : .085);
   if (Math.abs(cible - p) < .0004) p = cible;
   const k = cameraA(p);
   if (params.has('cam')){ const c = params.get('cam').split(',').map(Number); pos.set(c[0], c[1], c[2]); vise.set(c[3], c[4], c[5]); decale = 0; }
+  // respiration et suivi de la souris, seulement dehors
+  const dehors = 1 - lisse(Math.min(1, Math.max(0, (p - .2) / .08)));
+  if (dehors > 0 && !fige){
+    const t = horloge.getElapsedTime(); sx += (mx - sx) * .04; sy += (my - sy) * .04;
+    pos.sub(vise).applyAxisAngle(axeY, dehors * (Math.sin(t * .22) * .045 - sx * .16)).add(vise);
+    pos.y += dehors * sy * .35;
+  }
   const f = recul(p);
   if (f !== 1) pos.sub(vise).multiplyScalar(f).add(vise);
   // Champ de vision : serré dehors, large dans l'habitacle
@@ -370,10 +463,13 @@ renderer.setAnimationLoop(() => {
   }
   projecteur.intensity = 5 * force;
   miroir.visible = voile.visible = p < .33;
+  if (window.__debug.contact) window.__debug.contact.visible = p < .33;
   habitacle.intensity = 1.2 * lisse(Math.min(1, Math.max(0, (p - .22) / .1)));
   etapes.forEach(e => e.classList.toggle('vue', p >= +e.dataset.de && p < +e.dataset.a));
   placerFiches(p);
   if (jauge) jauge.style.transform = `scaleY(${p})`;
   renderer.render(scene, camera);
+  if (modele && ++images === 3){ trajet.classList.add('prete'); window.__voiturePrete = true; } // la 3D remplace l'image d'attente
+  if (!fige) surveille();
 });
-window.__debug = {sol, voile, miroir, scene, voiture};
+window.__debug = {sol, voile, miroir, scene, voiture, peinture, ciel, soleil, renderer, envAuto};

@@ -16,7 +16,7 @@ async function demarrer(){
   const canvas = document.createElement('canvas');
   canvas.className = 'reseaux-3d'; canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, matchMedia('(pointer: fine)').matches ? 1.5 : 1), 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0xffffff, 0); renderer.setScissorTest(true);
   grille.appendChild(canvas);
@@ -28,7 +28,7 @@ async function demarrer(){
   panneau(8,3,3.2,[0,6,0]);panneau(14,2.4,1.7,[0,2.7,6]);panneau(.6,7,5,[-5,1,1.5]);panneau(.6,7,5,[5,1,1.5]);
   panneau(10,.35,6,[0,1.4,6]);panneau(10,.2,4,[0,-.4,6]);panneau(4,4,1.4,[-3,2,-5]);panneau(12,2,.25,[0,-3,0]);
   const envTex = new THREE.PMREMGenerator(renderer).fromScene(env, .02).texture;
-  const mats = [new THREE.MeshPhysicalMaterial({color:'#fff',metalness:1,roughness:.07}), new THREE.MeshPhysicalMaterial({color:'#fff',metalness:1,roughness:.12})];
+  const mats = [new THREE.MeshPhysicalMaterial({color:'#fff',metalness:1,roughness:.05}), new THREE.MeshPhysicalMaterial({color:'#fff',metalness:1,roughness:.1})];
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 5.2);
 
   const logos = cartes.map((carte, i) => {
