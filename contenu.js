@@ -19,7 +19,7 @@ window.DRIVE = {
     tiktok:    '',
     instagram: '',
     linkedin:  '',
-    email:     'drivemedia.contact@gmail.com',
+    email:     ''   /* ex. 'contact@drive-podcast.fr' */
   },
 
   /* ÉPISODES : copier un bloc { ... }, le plus récent en premier.
