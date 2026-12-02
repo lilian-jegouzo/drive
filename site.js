@@ -78,7 +78,7 @@
     univers.innerHTML =
       '<div class="univers-une-cadre" data-revele><a class="univers-une carte-3d" href="'+lien(une)+'">'+
         (une.photo ? '<span class="univers-une-image">'+photo(une.photo, tailles(une.photo), '(max-width:820px) 100vw, 92vw', '')+'</span>' : '')+
-        '<span class="univers-une-texte"><span class="univers-surtitre">Le cœur de DRIVE</span>'+
+        '<span class="univers-une-texte"><span class="univers-surtitre">Notre premier sujet</span>'+
         '<span class="univers-une-nom">'+esc(une.nom).replace(/ &amp; /g, '&nbsp;&amp; ')+'</span>'+
         '<span class="univers-une-phrase">'+esc(une.phrase)+'</span>'+
         '<span class="univers-une-lien">Voir les épisodes</span></span></a></div>'+
@@ -155,10 +155,10 @@
   if(boite){
     if(!eps.length){
       var aVenir = themes.slice(1).map(function(t){ return '<li>'+esc(t.nom)+'</li>'; }).join('');
-      boite.innerHTML = '<div class="bientot" data-revele><div class="bientot-texte"><div class="bientot-titre">Premier épisode<br>en route.</div>'+
-        '<p>Le tournage de la saison 1 commence, avec la finance de marché en tête. Abonnez-vous pour voir le premier épisode dès sa sortie.</p>'+
+      boite.innerHTML = '<div class="bientot" data-revele><div class="bientot-texte"><div class="bientot-titre">Premier épisode<br><span class="or">en route.</span></div>'+
+        '<p>On prépare les premiers tournages, en commençant par la finance de marché. Abonnez-vous pour voir le premier épisode à sa sortie.</p>'+
         (aVenir ? '<div class="bientot-programme"><span>Ensuite au programme</span><ul>'+aVenir+'</ul></div>' : '')+
-        (L.youtube ? '<a class="bouton bouton-blanc" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-blanc" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>')+
+        (L.youtube ? '<a class="bouton bouton-or" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-or" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>')+
         '</div><div class="bientot-image">'+photo('assets/photos/route',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra fixée sur le pare-brise, sur la route au coucher du soleil')+'</div></div>';
     } else {
       var renduEps = function(id){
@@ -370,7 +370,7 @@
     if(choixDomaine) choixDomaine.insertAdjacentHTML('beforeend', themes.map(function(t){ return '<option>'+esc(t.nom)+'</option>'; }).join('') + '<option>Autre</option>');
     // Les libellés s'adaptent quand on propose quelqu'un d'autre
     var libelles = {
-      fonction: {defaut:['Entreprise et fonction','Ex. trader, fondatrice, chercheur'], invite:['Qui proposez-vous ?','Nom, fonction, entreprise']},
+      fonction: {defaut:['Entreprise et fonction','Ex. trader, fondatrice, chercheur'], invite:['Qui proposez-vous\u00a0?','Nom, fonction, entreprise']},
       domaine: {defaut:['Votre domaine'], invite:['Son domaine']}
     };
     var adapter = function(){

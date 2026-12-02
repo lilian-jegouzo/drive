@@ -1,6 +1,7 @@
-/* DRIVE · le mot DRIVE en 3D, chrome sur fond blanc, posé sur un sol brillant (avec son reflet).
-   Entrée : les lettres se dressent l'une après l'autre. Ensuite le mot suit la souris,
-   se laisse tourner au glisser (avec de l'inertie), et bascule doucement quand on fait défiler la page. */
+/* DRIVE · le mot DRIVE en 3D, chrome bleu nuit sur fond blanc, posé sur un sol brillant (avec son reflet).
+   Le chrome ne reflète que du bleu nuit, du blanc et un fil de lumière jaune or : aucun noir.
+   Entrée : les lettres se dressent l'une après l'autre. Ensuite le mot se tourne vers la souris
+   (la lumière la suit aussi), se laisse tourner au glisser avec de l'inertie, et bascule quand on fait défiler la page. */
 import * as THREE from 'three';
 
 const hero = document.querySelector('.hero');
@@ -23,13 +24,16 @@ async function demarrer(){
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#ffffff');
-  // Studio de reflets : boîtes à lumière et bandeaux, pour un chrome contrasté
-  const env = new THREE.Scene(); env.background = new THREE.Color('#030303');
-  const lm = k => new THREE.MeshBasicMaterial({color:new THREE.Color(1,1,1).multiplyScalar(k), side:THREE.DoubleSide});
-  const panneau = (w,h,k,pos,look=[0,0,0]) => {const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lm(k));m.position.set(...pos);m.lookAt(...look);env.add(m);};
+  // Studio de reflets : fond bleu nuit (les zones sombres du chrome sont bleues, jamais noires),
+  // boîtes à lumière blanches et un fil lumineux jaune or, la couleur d'accent du site.
+  const env = new THREE.Scene(); env.background = new THREE.Color('#0F2554');
+  const OR = new THREE.Color('#F5B83D');
+  const lm = (k, c) => new THREE.MeshBasicMaterial({color:(c || new THREE.Color(1,1,1)).clone().multiplyScalar(k), side:THREE.DoubleSide});
+  const panneau = (w,h,k,pos,c) => {const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lm(k,c));m.position.set(...pos);m.lookAt(0,0,0);env.add(m);};
   panneau(8,3,3.2,[0,6,0]);panneau(14,2.4,1.7,[0,2.7,6]);panneau(.6,7,5,[-5,1,1.5]);panneau(.6,7,5,[5,1,1.5]);
-  panneau(10,.35,6,[0,1.4,6]);panneau(10,.2,4,[0,-.4,6]);panneau(4,4,1.4,[-3,2,-5]);panneau(12,2,.25,[0,-3,0]);
-  panneau(10,.12,8,[0,.6,6]); // fil lumineux fin : une ligne nette qui court sur les faces
+  panneau(10,.35,6,[0,1.4,6]);panneau(10,.2,4,[0,-.4,6]);panneau(4,4,1.4,[-3,2,-5]);panneau(12,2,.6,[0,-3,0],new THREE.Color('#183A7A'));
+  panneau(10,.16,5,[0,.6,6],OR); // fil lumineux jaune or : une ligne nette qui court sur les faces
+  panneau(.35,6,3,[-4,1,-3],OR); // et un reflet or sur les flancs
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, .015).texture;
 
@@ -40,7 +44,7 @@ async function demarrer(){
   const contre = new THREE.DirectionalLight(0xffffff, 1.2); contre.position.set(-4,3,-4); scene.add(contre);
 
   // Sol : l'ombre douce des lettres
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.ShadowMaterial({opacity:.14}));
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.ShadowMaterial({color:'#0B1A33', opacity:.16}));
   sol.rotation.x = -Math.PI/2; sol.position.y = .002; sol.receiveShadow = true; scene.add(sol);
 
   const P = o => new THREE.MeshPhysicalMaterial(o);
@@ -98,13 +102,16 @@ async function demarrer(){
   };
   addEventListener('resize', taille); taille();
 
-  // Souris et glisser
-  let px = 0, py = 0, sx = 0, sy = 0, tour = 0, elan = 0, glisse = null;
+  // Souris et glisser : le mot se tourne vers la souris, où qu'elle soit dans le haut de page
+  let px = 0, py = 0, sx = 0, sy = 0, tour = 0, elan = 0, glisse = null, dessus = 0, dessusL = 0;
   if (fin){
-    hero.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect(); px = (e.clientX - r.left)/r.width - .5; py = (e.clientY - r.top)/r.height - .5;
-    });
-    hero.addEventListener('pointerleave', () => { px = py = 0; });
+    addEventListener('pointermove', e => {
+      const r = stage.getBoundingClientRect(); if (r.bottom < 0) return;
+      px = Math.max(-.7, Math.min(.7, (e.clientX - r.left)/r.width - .5));
+      py = Math.max(-.7, Math.min(.7, (e.clientY - r.top)/r.height - .5));
+      dessus = e.clientY < r.bottom + 260 ? 1 : 0;
+    }, {passive:true});
+    document.documentElement.addEventListener('pointerleave', () => { px = py = 0; dessus = 0; });
   }
   renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse'){ glisse = e.clientX; elan = 0; } });
   addEventListener('pointermove', e => { if (glisse !== null){ const dx = e.clientX - glisse; glisse = e.clientX; tour += dx*.01; elan = dx*.01; } });
@@ -129,12 +136,15 @@ async function demarrer(){
     sx += (px - sx)*.06; sy += (py - sy)*.06;
     if (!glisse){ tour += elan; elan *= .93; if (Math.abs(elan) < .002) tour *= .96; }
     const balance = fige ? 0 : Math.sin(t*.35)*.1;
-    mot.rotation.y = balance + sx*.5 + tour;
-    mot.rotation.x = sy*.12 - d*.35;
+    mot.rotation.y = balance + sx*.75 + tour;
+    mot.rotation.x = sy*.3 - d*.35;
     distance = 7 + d*1.6 + (1 - sortie((t - .1)/1.6))*2.5;
     camera.position.set(.8 + sx*.6, .32 + h*s*.05 - sy*.2, distance);
     camera.lookAt(cible);
-    if (!fige) balayage.position.x = Math.sin(t*.6)*4.2;
+    // la lumière suit la souris (les reflets glissent sur les lettres), sinon elle balaie toute seule
+    dessusL += (dessus - dessusL)*.05;
+    if (!fige) balayage.position.x = Math.sin(t*.6)*4.2*(1 - dessusL) + sx*9*dessusL;
+    balayage.position.y = 1.2 - sy*2*dessusL;
     copie.position.copy(mot.position); copie.rotation.copy(mot.rotation); copie.scale.copy(mot.scale);
     lettresReflet.forEach((p, i) => { p.rotation.copy(lettres[i].rotation); p.scale.copy(lettres[i].scale); });
     renderer.render(scene, camera);

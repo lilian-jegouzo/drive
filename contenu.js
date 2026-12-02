@@ -31,17 +31,17 @@ window.DRIVE = {
      photo  = une photo du dossier assets/photos, sans la taille ni l'extension (facultatif) */
   themes: [
     { id: 'finance',    nom: 'Finance & marchés', photo: 'assets/photos/bougies',
-      phrase: 'Traders, structureurs, sales, gérants : ceux qui font les marchés, racontés de l’intérieur.' },
+      phrase: 'Traders, structureurs, sales et gérants expliquent comment on travaille vraiment sur les marchés.' },
     { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/tech',
-      phrase: 'Ceux qui construisent les outils de demain, et ceux qui les financent.' },
+      phrase: 'Des gens qui fabriquent des logiciels, des puces ou des modèles d’IA, et ceux qui les financent.' },
     { id: 'entreprendre', nom: 'Entreprendre',    photo: '',
-      phrase: 'Créer, lever des fonds, recruter, se tromper, recommencer.' },
+      phrase: 'Des fondateurs racontent comment ils ont lancé leur entreprise, et ce qui a coincé.' },
     { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/gratte-ciel',
-      phrase: 'Taux, inflation, croissance : ce qui pèse sur nos vies et nos portefeuilles.' },
+      phrase: 'Ce que les taux et l’inflation changent pour les entreprises et pour notre épargne.' },
     { id: 'politique',  nom: 'Politique',         photo: '',
-      phrase: 'Ceux qui décident, et ceux qui conseillent ceux qui décident.' },
+      phrase: 'Des élus et ceux qui les conseillent expliquent comment une décision se prend.' },
     { id: 'societe',    nom: 'Société',           photo: '',
-      phrase: 'Sport, culture, médias : des parcours qui parlent au-delà des chiffres.' }
+      phrase: 'Des sportifs, des artistes ou des journalistes qui racontent leur parcours.' }
   ],
 
   /* ÉPISODES : copier le bloc d'exemple ci-dessous (sans les lignes de commentaire qui l'entourent),
@@ -74,7 +74,7 @@ window.DRIVE = {
      sans la taille ni l'extension (ex. 'assets/photos/cotations'). */
   articles: [
     {
-      titre: 'Sales, trading, structuration : qui fait quoi en salle de marché',
+      titre: 'Sales, trading, structuration : qui fait quoi en salle de marché',
       date: '2026-11-24',
       theme: 'finance',
       lien: 'articles/qui-fait-quoi.html',
@@ -87,24 +87,24 @@ window.DRIVE = {
      Chaque ligne : ['Le mot', 'Sa définition.'] */
   lexique: {
     finance: [
-      ['Front office', 'Les équipes au contact des clients et du marché : sales, traders, structureurs.'],
+      ['Front office', 'Les équipes au contact des clients et du marché : sales, traders, structureurs.'],
       ['Sales', 'Gère la relation avec les clients institutionnels (fonds, assureurs, entreprises) et leur propose des idées et des produits.'],
       ['Trader', 'Cote des prix, prend et couvre des positions, et répond du résultat de son book.'],
       ['Structureur', 'Conçoit des produits sur mesure en assemblant obligations et dérivés pour répondre au besoin d’un client.'],
       ['Quant', 'Construit les modèles de valorisation et les outils de gestion du risque.'],
-      ['Dérivé', 'Contrat dont la valeur dépend d’un actif sous-jacent : action, taux, devise, matière première.'],
+      ['Dérivé', 'Contrat dont la valeur dépend d’un actif sous-jacent : action, taux, devise, matière première.'],
       ['Option', 'Le droit, sans obligation, d’acheter (call) ou de vendre (put) un actif à un prix fixé à l’avance.'],
       ['Delta', 'De combien bouge le prix d’une option quand le sous-jacent bouge d’une unité.'],
       ['Volatilité implicite', 'L’amplitude de mouvement que le marché anticipe, lue dans le prix des options.'],
       ['Autocall', 'Produit structuré remboursé par anticipation si le sous-jacent dépasse un seuil à une date d’observation. Très répandu en France.'],
       ['Market making', 'Coter en permanence un prix d’achat et un prix de vente, et gagner l’écart entre les deux.'],
-      ['P&L', 'Profit and loss : le résultat, gain ou perte, d’une position ou d’un desk.']
+      ['P&L', 'Profit and loss : le résultat, gain ou perte, d’une position ou d’un desk.']
     ],
     tech: [
       ['IA générative', 'Des modèles qui produisent du texte, des images ou du code à partir de ce qu’ils ont appris sur d’immenses volumes de données.'],
-      ['Cloud', 'Louer à distance de la puissance de calcul et du stockage, plutôt que d’acheter ses propres serveurs.'],
-      ['SaaS', 'Software as a Service : un logiciel utilisé en ligne et payé par abonnement.'],
-      ['Open source', 'Un logiciel dont le code est public : chacun peut le lire, le modifier et le redistribuer selon sa licence.'],
+      ['Cloud', 'Louer à distance de la puissance de calcul et du stockage, sans avoir à acheter ses propres serveurs.'],
+      ['SaaS', 'Software as a Service : un logiciel utilisé en ligne et payé par abonnement.'],
+      ['Open source', 'Un logiciel dont le code est public : chacun peut le lire, le modifier et le redistribuer selon sa licence.'],
       ['Cybersécurité', 'L’ensemble des moyens qui protègent les systèmes et les données contre les attaques et les fuites.'],
       ['Semi-conducteur', 'Le matériau des puces électroniques et, par extension, l’industrie qui les conçoit et les fabrique.']
     ],
@@ -118,17 +118,17 @@ window.DRIVE = {
     ],
     economie: [
       ['Inflation', 'La hausse générale et durable des prix, qui réduit le pouvoir d’achat de la monnaie.'],
-      ['PIB', 'Produit intérieur brut : la valeur de tout ce qu’un pays produit en un an.'],
+      ['PIB', 'Produit intérieur brut : la valeur de tout ce qu’un pays produit en un an.'],
       ['Taux directeur', 'Le taux auquel la banque centrale prête aux banques. Il oriente tous les autres taux de l’économie.'],
       ['Politique monétaire', 'Les décisions de la banque centrale sur les taux et la quantité de monnaie, pour tenir l’inflation.'],
       ['Récession', 'Un recul de l’activité. On parle souvent de récession après deux trimestres de baisse du PIB d’affilée.'],
       ['Dette publique', 'Ce que doivent l’État, les collectivités et la Sécurité sociale, souvent exprimé en pourcentage du PIB.']
     ],
     politique: [
-      ['Loi de finances', 'Le texte qui fixe chaque année les recettes et les dépenses de l’État : le budget.'],
+      ['Loi de finances', 'Le texte qui fixe chaque année les recettes et les dépenses de l’État : le budget.'],
       ['49.3', 'Article de la Constitution qui permet au gouvernement de faire adopter un texte sans vote, sauf si une motion de censure est votée.'],
       ['Motion de censure', 'Le vote par lequel l’Assemblée nationale peut renverser le gouvernement, à la majorité absolue des députés.'],
-      ['Commission européenne', 'L’exécutif de l’Union européenne : elle propose les lois européennes et veille à leur application.'],
+      ['Commission européenne', 'L’exécutif de l’Union européenne : elle propose les lois européennes et veille à leur application.'],
       ['Régulateur', 'Une autorité indépendante qui encadre un secteur. Pour les marchés financiers en France, c’est l’AMF.'],
       ['Lobbying', 'Les actions d’entreprises, de syndicats ou d’associations pour peser sur les décisions publiques.']
     ]

@@ -1,7 +1,8 @@
-/* DRIVE · la voiture en 3D, pilotée par le défilement (page d'accueil, section « Montez à bord »).
+/* DRIVE · la voiture en 3D (page d'accueil, section « Montez à bord »).
    Un SUV électrique bleu nuit sans marque (modèle 3D libre de droits, logos retirés), habitacle tout en noir (cuir, tissu, laqué).
-   La caméra suit un trajet : extérieur, entrée par la vitre conducteur, siège conducteur,
-   siège arrière gauche (intervieweur), siège arrière droit (invité).
+   Section fixe, sans défilement : on voit la voiture de l'extérieur (elle suit la souris, on peut en faire le tour au glisser),
+   on clique sur une place et la caméra entre par la vitre conducteur jusqu'à cette place. De là, on passe aux autres places
+   ou on ressort. Places : conducteur (Lilian), arrière gauche (Raphaël, l'intervieweur), arrière droite (l'invité).
    Chargé à la demande par site.js, quand on approche de la section. */
 import * as THREE from 'three';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
@@ -10,11 +11,9 @@ import {EXRLoader} from './assets/vendor/EXRLoader.js';
 import {Reflector} from './assets/vendor/Reflector.js';
 
 const conteneur = document.getElementById('voiture3d');
-const trajet = document.querySelector('.trajet');
+const section = document.querySelector('.trajet');
 const chargement = document.querySelector('.chargement');
-const etapes = [...document.querySelectorAll('.etape')];
 const fiches = [...document.querySelectorAll('.fiche')];
-const jauge = document.querySelector('.jauge span');
 const params = new URLSearchParams(location.search);
 
 /* ---------- Moteur ---------- */
@@ -63,9 +62,13 @@ function studioAuto(){
   const bande = (w, h, k, pos, vise) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({color:new THREE.Color(1, 1, 1).multiplyScalar(k), side:THREE.DoubleSide}));
     m.position.set(...pos); m.lookAt(...vise); s.add(m); };
+  const bandeOr = (w, h, k, pos, vise) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({color:new THREE.Color('#F5B83D').multiplyScalar(k), side:THREE.DoubleSide}));
+    m.position.set(...pos); m.lookAt(...vise); s.add(m); };
   bande(11, .7, 9, [0, 6, 1.3], [0, 0, 1.3]); bande(11, .7, 9, [0, 6, -1.3], [0, 0, -1.3]);  // deux rampes au plafond, dans l'axe
   bande(7, 2.6, 2.2, [0, 7.5, 0], [0, 0, 0]);                                                   // grande boîte à lumière
   bande(24, .28, 9, [0, 1.7, 9], [0, 1.7, 0]); bande(24, .28, 9, [0, 1.7, -9], [0, 1.7, 0]);    // fils lumineux le long des flancs
+  bandeOr(24, .5, 5, [0, .95, 9], [0, .95, 0]); bandeOr(24, .5, 5, [0, .95, -9], [0, .95, 0]); // et un fil jaune or, plus bas, qui souligne la ligne de caisse
   bande(24, .7, 3.5, [0, 3.6, 9], [0, 1, 0]); bande(24, .7, 3.5, [0, 3.6, -9], [0, 1, 0]);
   for (const x of [-9, 9]) for (const z of [-4, 4]) bande(.7, 7, 6, [x, 2.5, z], [0, 2.5, 0]);  // verticales avant et arrière
   bande(14, .35, 5, [-9, 2.2, 0], [0, 2.2, 0]); bande(14, .35, 5, [9, 2.2, 0], [0, 2.2, 0]);
@@ -265,7 +268,7 @@ function regle(o, mt){
     case 'Wind1': case 'Rl31': case 'Fr31': r = vitre; break;
     case 'Optglass0011': r = P({color:'#ffffff', metalness:0, roughness:0, clearcoat:1, envMap:envAuto, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}); break; // optiques
     case 'Fr20031': r = P({color:'#c9ccd2', metalness:1, roughness:.02, envMap:envAuto}); break; // rétroviseurs
-    case 'Rpbsw0031': r = dedans ? P({color:'#9fa3a9', metalness:1, roughness:.3, side:THREE.DoubleSide}) // aluminium satiné
+    case 'Rpbsw0031': r = dedans ? P({color:'#d2a65a', metalness:1, roughness:.28, side:THREE.DoubleSide}) // inserts dorés satinés (rappel du jaune or du site)
                                  : P({color:'#e8eaee', metalness:1, roughness:.04, envMap:envAuto, side:THREE.DoubleSide}); break; // chrome
     case 'Fr20071': r = cuir(mt, .14, 40); break; // cuir pleine fleur noir (sièges, accoudoirs, planche de bord)
     case 'Seat0051': r = cuir(mt, .17, 14); break; // cuir perforé des assises
@@ -344,47 +347,147 @@ function ombreContact(){
   window.__debug.contact = plan;
 }
 
-/* ---------- Trajet de la caméra ---------- */
-// Chaque étape : [début, fin] du palier, position de la caméra, point regardé.
+/* ---------- Les vues : l'extérieur et les trois places. On passe de l'une à l'autre au clic ---------- */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const paliers = [
-  {de:0,   a:.05, pos:V(-4.75, 1.45, 4.05), vise:V(.1, .7, 0),    decale:1},  // extérieur, trois-quarts avant
-  {de:.15, a:.2,  pos:V(5.5, 2.25, 6.55),  vise:V(.25, .72, 0),   decale:1.05}, // trois-quarts arrière
-  {de:.29, a:.29, pos:V(-.1, 1.3, 2.2),    vise:V(-.05, 1.0, .2), decale:0},  // devant la vitre conducteur
-  {de:.37, a:.48, pos:V(-.6, 1.32, -.18),  vise:V(.2, 1.0, .43), decale:0, siege:'conducteur'}, // depuis le pare-brise, comme la caméra du tournage
-  {de:.525, a:.525, pos:V(.15, 1.45, 0),   vise:V(1.0, .9, 0),    decale:0},                     // entre les sièges avant
-  {de:.58, a:.68, pos:V(.52, 1.33, -.36),  vise:V(1.15, 1.04, .42),  decale:0, siege:'interview'},  // en diagonale, vers Raphaël
-  {de:.79, a:1,   pos:V(.52, 1.33, .36),   vise:V(1.15, 1.04, -.42), decale:0, siege:'invite'}       // en diagonale, vers la place de l'invité
-];
-const pos = new THREE.Vector3(), vise = new THREE.Vector3();
-let decale = 1;
-function cameraA(p){
-  for (let i = 0; i < paliers.length; i++){
-    const k = paliers[i];
-    if (p <= k.a || i === paliers.length - 1){
-      if (p >= k.de || i === 0){ pos.copy(k.pos); vise.copy(k.vise); decale = k.decale; return k; }
-      const prev = paliers[i-1], t = lisse((p - prev.a) / (k.de - prev.a));
-      pos.lerpVectors(prev.pos, k.pos, t); vise.lerpVectors(prev.vise, k.vise, t); decale = prev.decale + (k.decale - prev.decale)*t; return null;
-    }
+const VUES = {
+  exterieur:  {pos:V(-4.75, 1.45, 4.05), vise:V(.1, .7, 0)},     // trois-quarts avant
+  conducteur: {pos:V(-.6, 1.32, -.18),   vise:V(.2, 1.0, .43)},   // depuis le pare-brise, comme la caméra du tournage
+  interview:  {pos:V(.52, 1.33, -.36),   vise:V(1.15, 1.04, .42)}, // en diagonale, vers Raphaël (arrière gauche)
+  invite:     {pos:V(.52, 1.33, .36),    vise:V(1.15, 1.04, -.42)} // en diagonale, vers la place de l'invité (arrière droite)
+};
+const FENETRE = {pos:V(-.1, 1.3, 2.2), vise:V(-.05, 1.0, .2)};   // devant la vitre conducteur : on entre par là
+const MILIEU = {pos:V(.12, 1.44, 0), vise:V(1.0, 1.0, 0)};       // entre les sièges avant, tourné vers l'arrière
+const ARRIERE = {pos:V(.36, 1.4, 0), vise:V(1.2, 1.02, 0)};      // entre les deux places arrière
+const ancres = {conducteur:V(.15, 1.45, .36), interview:V(.95, 1.4, .43), invite:V(.95, 1.4, -.45)}; // têtes des sièges
+
+// Ce que proposent les boutons du bas, selon l'endroit où l'on est (la voiture se conduit à gauche : +z est le côté gauche)
+const NOMS = {
+  conducteur:{court:'Lilian', long:', au volant'},
+  interview:{court:'Raphaël', long:', arrière gauche'},
+  invite:{court:'Votre place', long:', arrière droite'}
+};
+const MENU = {
+  exterieur:  [['conducteur'], ['interview'], ['invite']],
+  conducteur: [['exterieur'], ['interview'], ['invite']],
+  interview:  [['exterieur'], ['conducteur'], ['invite', 'droite']],
+  invite:     [['exterieur'], ['conducteur'], ['interview', 'gauche']]
+};
+
+/* ---------- État ---------- */
+const ecran = document.querySelector('.ecran');
+const points = [...document.querySelectorAll('.point')];
+const navigation = document.querySelector('.voiture-nav');
+let vue = 'exterieur', anim = null, dedans = 0, arrivee = 1;
+const horloge = new THREE.Clock(), fige = params.has('capture') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const axeY = new THREE.Vector3(0, 1, 0);
+const lisse = t => t*t*(3 - 2*t);
+const entre = (a, b, t) => lisse(Math.min(1, Math.max(0, (t - a) / (b - a))));
+const doux = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+// Souris : dehors, la caméra tourne autour de la voiture ; dedans, on regarde un peu autour de soi
+let sx = 0, sy = 0, mx = 0, my = 0, tour = 0, elan = 0, glisse = null, aGlisse = false;
+if (fin) addEventListener('pointermove', e => {
+  const r = ecran.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  mx = Math.max(-.6, Math.min(.6, (e.clientX - r.left) / r.width - .5)); my = Math.max(-.6, Math.min(.6, (e.clientY - r.top) / r.height - .5));
+}, {passive:true});
+// Glisser pour faire le tour de la voiture (souris ou doigt, à l'extérieur)
+renderer.domElement.addEventListener('pointerdown', e => { if (vue !== 'exterieur' || anim) return; glisse = e.clientX; elan = 0; aGlisse = false; });
+addEventListener('pointermove', e => { if (glisse === null) return; const dx = e.clientX - glisse; glisse = e.clientX; if (Math.abs(dx) > 1) aGlisse = true; tour -= dx * .006; elan = -dx * .006; }, {passive:true});
+addEventListener('pointerup', () => { glisse = null; });
+addEventListener('pointercancel', () => { glisse = null; });
+
+// Recul sur écran étroit pour garder la voiture entière, et décalage pour laisser la place au texte
+function reculExt(){ const a = camera.aspect; return a >= 1.75 ? 1 : Math.max(1 + .45 * (1.75 - Math.max(a, 1.2)) + .48 * Math.max(0, 1.2 - a), .82 / a); }
+const fovExt = () => camera.aspect < 1 ? 50 : 36;
+const fovDedans = () => fovExt() + (camera.aspect < 1 ? 28 : 32);
+const tmp = new THREE.Vector3(), decalage = new THREE.Vector3();
+function poseExt(pos, vise, angle){
+  const b = VUES.exterieur;
+  pos.copy(b.pos).sub(b.vise).applyAxisAngle(axeY, angle).multiplyScalar(reculExt()).add(b.vise);
+  pos.y += sy * .9; vise.copy(b.vise);
+  // décalage : à droite sur ordinateur (texte à gauche), en bas sur téléphone (texte en haut)
+  const dir = tmp.subVectors(vise, pos), dist = dir.length(); dir.normalize();
+  const demiH = dist * Math.tan(THREE.MathUtils.degToRad(fovExt() / 2));
+  const droite = decalage.crossVectors(dir, axeY).normalize();
+  if (camera.aspect >= 1) droite.multiplyScalar(-.3 * demiH * camera.aspect);
+  else { pos.addScaledVector(droite, -.13 * demiH * camera.aspect); vise.addScaledVector(droite, -.13 * demiH * camera.aspect); droite.crossVectors(droite, dir).normalize().multiplyScalar(.14 * demiH); }
+  pos.add(droite); vise.add(droite);
+}
+const angleExt = () => (fige ? 0 : Math.sin(horloge.getElapsedTime() * .22) * .05) - sx * .7 + tour;
+
+/* ---------- Se déplacer : une courbe douce pour la caméra et pour le point regardé ---------- */
+function allerA(cible){
+  if (!modele || anim || cible === vue) return;
+  const depart = vue, pos0 = camera.position.clone(), vise0 = visee.clone();
+  const P = [pos0], Q = [vise0];
+  if (depart === 'exterieur'){
+    // on revient d'abord face au côté conducteur en suivant le cercle, puis on entre par la vitre
+    let a = angleExt(); a = Math.atan2(Math.sin(a), Math.cos(a));
+    for (const k of [.66, .33]) if (Math.abs(a) > .45){ const p = V(0, 0, 0), q = V(0, 0, 0); poseExt(p, q, a * k); P.push(p); Q.push(q); }
+    tour = 0; elan = 0;
+    P.push(FENETRE.pos); Q.push(FENETRE.vise);
+    if (cible !== 'conducteur'){ P.push(MILIEU.pos); Q.push(MILIEU.vise); }
+  } else if (cible === 'exterieur'){
+    if (depart !== 'conducteur'){ P.push(MILIEU.pos); Q.push(MILIEU.vise); }
+    P.push(FENETRE.pos); Q.push(FENETRE.vise);
+  } else if (depart !== 'conducteur' && cible !== 'conducteur'){ P.push(ARRIERE.pos); Q.push(ARRIERE.vise); }
+  else { P.push(MILIEU.pos); Q.push(MILIEU.vise); }
+  if (cible === 'exterieur'){ tour = 0; const p = V(0, 0, 0), q = V(0, 0, 0); poseExt(p, q, angleExt()); P.push(p); Q.push(q); }
+  else { P.push(VUES[cible].pos.clone()); Q.push(VUES[cible].vise.clone()); }
+  const sortir = cible === 'exterieur', entrer = depart === 'exterieur';
+  anim = {P:new THREE.CatmullRomCurve3(P, false, 'centripetal'), Q:new THREE.CatmullRomCurve3(Q, false, 'centripetal'),
+    t0:performance.now(), duree:fige ? 1 : entrer ? 2300 : sortir ? 2000 : 1400, entrer, sortir, cible};
+  vue = cible; arrivee = 0;
+  majInterface();
+}
+// Pendant la sortie, la dernière position suit la souris (pas de saut à l'arrivée)
+const visee = new THREE.Vector3(), pos = new THREE.Vector3(), vise = new THREE.Vector3();
+
+/* ---------- Interface : boutons du bas, points sur les places, fiches ---------- */
+function majInterface(){
+  ecran.dataset.vue = vue;
+  ecran.classList.toggle('en-route', !!anim);
+  if (navigation){
+    const garder = navigation.contains(document.activeElement); // au clavier, le focus reste dans les boutons
+    navigation.innerHTML = MENU[vue].map(([v, sens]) => {
+      if (v === 'exterieur') return '<button type="button" class="vnav vnav-sortir" data-aller="exterieur"><span aria-hidden="true">←</span> <span>Sortir<span class="vnav-detail"> de la voiture</span></span></button>';
+      const n = NOMS[v], fl = sens === 'gauche' ? '<span aria-hidden="true">←</span> ' : '', fr = sens === 'droite' ? ' <span aria-hidden="true">→</span>' : '';
+      return `<button type="button" class="vnav" data-aller="${v}">${fl}<span><b>${n.court}</b><span class="vnav-detail">${n.long}</span></span>${fr}</button>`;
+    }).join('');
+    if (garder) navigation.querySelector('.vnav').focus({preventScroll:true});
+  }
+  fiches.forEach(f => f.classList.toggle('vue', !anim && f.dataset.siege === vue));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-aller]'); if (!b || !ecran.contains(b)) return;
+  allerA(b.dataset.aller);
+  if (b.classList.contains('point')) { const nav = navigation && navigation.querySelector('.vnav'); if (nav) nav.focus({preventScroll:true}); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && vue !== 'exterieur' && ecran.getBoundingClientRect().top < innerHeight / 2) allerA('exterieur'); });
+
+function placerPoints(){
+  const W = conteneur.clientWidth, H = conteneur.clientHeight;
+  for (const b of points){
+    const s = b.dataset.aller, montrer = !anim && s !== vue;
+    if (montrer){
+      tmp.copy(ancres[s]).applyMatrix4(voiture.matrixWorld).project(camera);
+      const x = (tmp.x * .5 + .5) * W, y = (-tmp.y * .5 + .5) * H;
+      const dansCadre = tmp.z < 1 && x > 24 && x < W - 24 && y > 70 && y < H - 90;
+      b.classList.toggle('vu', dansCadre);
+      if (dansCadre){ b.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; b.classList.toggle('a-gauche', x > W - 240); }
+    } else b.classList.remove('vu');
   }
 }
-// Vers l'extérieur, la caméra recule sur écran étroit pour garder la voiture entière
-function recul(p){ const a = camera.aspect, k = a >= 1.75 ? 0 : .45 * (1.75 - Math.max(a, 1.2)) + 1.1 * Math.max(0, 1.2 - a); return 1 + k * (1 - lisse(Math.min(1, Math.max(0, (p - .2) / .09)))); }
-
-/* ---------- Fiches posées sur les sièges ---------- */
-const ancres = {conducteur:V(.15, 1.45, .36), interview:V(.95, 1.4, .43), invite:V(.95, 1.4, -.45)};
-const tmp = new THREE.Vector3(), decalage = new THREE.Vector3();
-function placerFiches(p){
+function placerFiches(){
   const W = conteneur.clientWidth, H = conteneur.clientHeight, mobile = W <= 820;
   for (const f of fiches){
-    const vue = p >= +f.dataset.de && p < +f.dataset.a; f.classList.toggle('vue', vue);
-    if (!vue || mobile) continue;
+    if (!f.classList.contains('vue') || mobile) continue;
     tmp.copy(ancres[f.dataset.siege]).applyMatrix4(voiture.matrixWorld).project(camera);
     const x = (tmp.x * .5 + .5) * W, y = (-tmp.y * .5 + .5) * H;
     const fw = f.offsetWidth, fh = f.offsetHeight;
-    let fx = Math.min(Math.max(16, x - 40), W - fw - 16);
-    let fy = Math.min(Math.max(76, y - fh - 70), H - fh - 16);
-    f.style.transform = `translate(${fx}px, ${fy}px)`;
+    const fx = Math.min(Math.max(16, x - 40), W - fw - 16);
+    const fy = Math.min(Math.max(24, y - fh - 70), H - fh - 96);
+    f.style.translate = `${fx.toFixed(1)}px ${fy.toFixed(1)}px`;
     f.style.setProperty('--px', Math.min(Math.max(12, x - fx), fw - 12) + 'px');
     f.style.setProperty('--trait-h', Math.max(0, y - (fy + fh)) + 'px');
   }
@@ -398,12 +501,7 @@ function taille(){
 addEventListener('resize', taille); taille();
 // On ne dessine que lorsque la section est à l'écran
 let visible = true, modele = false, images = 0;
-new IntersectionObserver(e => { visible = e[0].isIntersecting; }, {rootMargin:'120px 0px'}).observe(trajet);
-// À l'extérieur, la voiture respire doucement et suit la souris (léger mouvement de caméra autour d'elle)
-let sx = 0, sy = 0, mx = 0, my = 0;
-if (fin) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive:true});
-const horloge = new THREE.Clock(), fige = params.has('capture') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const axeY = new THREE.Vector3(0, 1, 0);
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }, {rootMargin:'120px 0px'}).observe(section);
 // Si la machine peine (moins de 40 images/s en moyenne), on baisse la définition par paliers
 let chrono = performance.now(), nb = 0;
 function surveille(){
@@ -411,65 +509,52 @@ function surveille(){
   if (t - chrono > 2000){ const ips = nb * 1000 / (t - chrono); nb = 0; chrono = t;
     if (ips < 40 && densite > 1){ densite = Math.max(1, densite - .25); renderer.setPixelRatio(densite); taille(); } }
 }
-
-const progresCible = () => {
-  const r = trajet.getBoundingClientRect(), course = trajet.offsetHeight - innerHeight;
-  return Math.min(1, Math.max(0, -r.top / course));
-};
-let p = progresCible();
-const lumiere = new THREE.Vector3();
-const lisse = t => t*t*(3 - 2*t);
+let regardX = 0, regardY = 0, spot = 0;
+const lumiere = new THREE.Vector3(), droite = new THREE.Vector3(), haut = new THREE.Vector3();
+majInterface();
+let verif = 0;
 renderer.setAnimationLoop(() => {
+  // l'observateur peut manquer un passage (onglet en arrière-plan, défilement brusque) : on revérifie de temps en temps
+  if (++verif % 20 === 0){ const r = section.getBoundingClientRect(); visible = r.bottom > -120 && r.top < innerHeight + 120; }
   if (!visible) { chrono = performance.now(); nb = 0; return; }
-  const cible = progresCible();
-  p += (cible - p) * (params.has('capture') ? 1 : .085);
-  if (Math.abs(cible - p) < .0004) p = cible;
-  const k = cameraA(p);
-  if (params.has('cam')){ const c = params.get('cam').split(',').map(Number); pos.set(c[0], c[1], c[2]); vise.set(c[3], c[4], c[5]); decale = 0; }
-  // respiration et suivi de la souris, seulement dehors
-  const dehors = 1 - lisse(Math.min(1, Math.max(0, (p - .2) / .08)));
-  if (dehors > 0 && !fige){
-    const t = horloge.getElapsedTime(); sx += (mx - sx) * .04; sy += (my - sy) * .04;
-    pos.sub(vise).applyAxisAngle(axeY, dehors * (Math.sin(t * .22) * .045 - sx * .16)).add(vise);
-    pos.y += dehors * sy * .35;
+  sx += (mx - sx) * .05; sy += (my - sy) * .05;
+  if (glisse === null){ tour += elan; elan *= .94; }
+  let fov;
+  if (anim){
+    const t = Math.min(1, (performance.now() - anim.t0) / anim.duree), e = doux(t);
+    if (anim.sortir){ const n = anim.P.points.length - 1; poseExt(anim.P.points[n], anim.Q.points[n], angleExt()); anim.P.updateArcLengths(); anim.Q.updateArcLengths(); }
+    anim.P.getPointAt(e, pos); anim.Q.getPointAt(e, vise);
+    dedans = anim.entrer ? entre(.28, .72, e) : anim.sortir ? 1 - entre(.3, .78, e) : 1;
+    if (t >= 1){ anim = null; arrivee = 0; majInterface(); }
+  } else if (vue === 'exterieur'){
+    poseExt(pos, vise, angleExt()); dedans = 0;
+  } else {
+    pos.copy(VUES[vue].pos); vise.copy(VUES[vue].vise); dedans = 1;
   }
-  const f = recul(p);
-  if (f !== 1) pos.sub(vise).multiplyScalar(f).add(vise);
-  // Champ de vision : serré dehors, large dans l'habitacle
-  const dedans = lisse(Math.min(1, Math.max(0, (p - .27) / .1)));
-  const fov = (camera.aspect < 1 ? 50 : 36) + dedans * (camera.aspect < 1 ? 28 : 32); // grand-angle dans l'habitacle
+  arrivee = Math.min(1, arrivee + .02);
+  // Dans l'habitacle : la souris fait tourner légèrement la tête
+  regardX += ((vue !== 'exterieur' && !anim ? sx : 0) - regardX) * .08; regardY += ((vue !== 'exterieur' && !anim ? sy : 0) - regardY) * .08;
+  if (Math.abs(regardX) + Math.abs(regardY) > 1e-4){
+    droite.subVectors(vise, pos).normalize().cross(axeY).normalize(); haut.crossVectors(droite, tmp.subVectors(vise, pos).normalize());
+    const d = pos.distanceTo(vise); vise.addScaledVector(droite, regardX * .55 * d).addScaledVector(haut, -regardY * .32 * d);
+  }
+  if (params.has('cam')){ const c = params.get('cam').split(',').map(Number); pos.set(c[0], c[1], c[2]); vise.set(c[3], c[4], c[5]); }
+  fov = fovExt() + (fovDedans() - fovExt()) * dedans;
   if (Math.abs(camera.fov - fov) > .01){ camera.fov = fov; camera.updateProjectionMatrix(); }
-  camera.position.copy(pos); camera.lookAt(vise);
-  // À l'extérieur, la voiture se décale pour laisser la place au texte (à droite sur ordinateur, en bas sur téléphone)
-  // (on déplace la caméra latéralement plutôt que de décaler la projection, pour garder le reflet du sol juste)
-  if (decale > 0){
-    const dir = tmp.subVectors(vise, pos), dist = dir.length(); dir.normalize();
-    const demiH = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const droite = decalage.crossVectors(dir, camera.up).normalize();
-    if (camera.aspect >= 1) droite.multiplyScalar(-.34 * demiH * camera.aspect * decale);
-    else droite.crossVectors(droite, dir).normalize().multiplyScalar(.3 * demiH * decale);
-    camera.position.add(droite); vise.add(droite); camera.lookAt(vise);
-  }
-  // Les vitres s'effacent à l'approche pour laisser voir l'habitacle
-  const fondu = lisse(Math.min(1, Math.max(0, (p - .2) / .1)));
-  vitre.opacity = .86 - .8 * fondu;
-  ciel.intensity = .9 - .55 * lisse(Math.min(1, Math.max(0, (p - .26) / .1)));
-  // Mise en lumière du siège visé
-  let siegeVise = null, force = 0;
-  for (const s of paliers) if (s.siege){ const d = Math.min(Math.abs(p - (s.de + s.a)/2) - (s.a - s.de)/2, 1); const f2 = 1 - Math.min(1, Math.max(0, d) / .06); if (f2 > force){ force = f2; siegeVise = s.siege; } }
-  if (siegeVise){
-    const pl = places[siegeVise]; lumiere.set(pl.x + .1, 1.75, pl.z);
-    projecteur.position.copy(lumiere); projecteur.target.position.set(pl.x + .15, .85, pl.z);
-  }
-  projecteur.intensity = 5 * force;
-  miroir.visible = voile.visible = p < .33;
-  if (window.__debug.contact) window.__debug.contact.visible = p < .33;
-  habitacle.intensity = 1.2 * lisse(Math.min(1, Math.max(0, (p - .22) / .1)));
-  etapes.forEach(e => e.classList.toggle('vue', p >= +e.dataset.de && p < +e.dataset.a));
-  placerFiches(p);
-  if (jauge) jauge.style.transform = `scaleY(${p})`;
+  camera.position.copy(pos); camera.lookAt(vise); visee.copy(vise);
+  // Les vitres s'effacent à l'approche pour laisser voir l'habitacle, la lumière passe de studio à habitacle
+  vitre.opacity = .86 - .8 * entre(0, .55, dedans);
+  ciel.intensity = .9 - .55 * dedans;
+  habitacle.intensity = 1.2 * dedans;
+  miroir.visible = voile.visible = dedans < .97;
+  if (window.__debug.contact) window.__debug.contact.visible = dedans < .97;
+  // Le siège choisi s'éclaire une fois arrivé
+  const cibleSpot = !anim && vue !== 'exterieur' ? 5 : 0; spot += (cibleSpot - spot) * .06;
+  if (vue !== 'exterieur'){ const pl = places[vue]; projecteur.position.set(pl.x + .1, 1.75, pl.z); projecteur.target.position.set(pl.x + .15, .85, pl.z); }
+  projecteur.intensity = spot;
+  placerPoints(); placerFiches();
   renderer.render(scene, camera);
-  if (modele && ++images === 3){ trajet.classList.add('prete'); window.__voiturePrete = true; } // la 3D remplace l'image d'attente
+  if (modele && ++images === 3){ section.classList.add('prete'); window.__voiturePrete = true; if (params.get('vue')) allerA(params.get('vue')); } // la 3D remplace l'image d'attente
   if (!fige) surveille();
 });
-window.__debug = {sol, voile, miroir, scene, voiture, peinture, ciel, soleil, renderer, envAuto};
+window.__debug = Object.assign(window.__debug || {}, {sol, voile, miroir, scene, voiture, peinture, ciel, soleil, renderer, envAuto, allerA, etat:() => ({vue, anim:!!anim, modele, images, visible})});

@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://drivelemedia.fr/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Le mot DRIVE en chrome sur fond blanc">
+<meta property="og:image:alt" content="Le mot DRIVE en chrome bleu nuit et jaune or, sur fond blanc">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DRIVE · Les experts, en voiture">
 <meta name="twitter:description" content="Des interviews en voiture avec des experts dans leur domaine, de la finance de marché à la politique.">
@@ -50,7 +50,7 @@
     <a href="#articles">Articles</a>
     <a href="#ressources">Ressources</a>
   </nav>
-  <a class="bouton bouton-marine petit barre-contact" href="#contact">Contact</a>
+  <a class="bouton bouton-or petit barre-contact" href="#contact">Contact</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
 </header>
 
@@ -76,7 +76,7 @@
     <div class="hero-bas">
       <p class="accroche" data-revele>Les experts,<br>en voiture.</p>
       <div class="hero-droite" data-revele>
-        <p class="hero-texte">Des interviews d’experts, de la salle de marché à la tech, de l’entreprise à la politique. Un conducteur, un intervieweur, un invité à l’arrière, et une heure de route.</p>
+        <p class="hero-texte">Des experts racontent leur métier à l’arrière d’une voiture. On commence par la finance de marché, et on ira vers la tech, l’entreprise, l’économie et la politique.</p>
         <div class="actions">
           <a class="bouton bouton-marine" href="#voiture">Monter à bord</a>
           <a class="bouton bouton-ligne" href="#contact">Proposer une interview</a>
@@ -93,11 +93,11 @@
       </picture>
     </div>
     <div class="bandeau-contenu">
-      <h2 id="titre-media" data-revele>Le savoir,<br>sans filtre.</h2>
+      <h2 id="titre-media" data-revele>Le savoir,<br><span class="or">sans filtre.</span></h2>
       <div class="bandeau-texte" data-revele>
-        <p>DRIVE est un média vidéo tourné en voiture. À chaque épisode, un expert monte à l’arrière et raconte ce qu’il connaît le mieux : son métier, son parcours, ses décisions.</p>
-        <p>Nous sommes deux étudiants en finance de marché. Les marchés sont notre point de départ et restent le cœur de DRIVE, mais la place de l’invité est ouverte à tous ceux qui savent de quoi ils parlent : tech, entreprise, économie, politique.</p>
-        <p>Pas de plateau, pas de slides. Une conversation filmée sous trois angles, le temps d’un trajet.</p>
+        <p>DRIVE est un média vidéo tourné en voiture. À chaque épisode, un invité monte à l’arrière et parle de ce qu’il connaît le mieux, le plus souvent de son métier et de la façon dont il y est arrivé.</p>
+        <p>Nous sommes deux étudiants en finance de marché, donc les marchés reviendront souvent. La place de l’invité reste ouverte à tous ceux qui savent de quoi ils parlent, qu’ils travaillent dans la tech, l’entreprise, l’économie ou la politique.</p>
+        <p>Trois caméras filment la conversation pendant le trajet.</p>
       </div>
     </div>
   </section>
@@ -105,7 +105,7 @@
   <section id="format" class="bloc" aria-labelledby="titre-format">
     <div class="bloc-tete">
       <h2 id="titre-format" data-revele>Le format</h2>
-      <p class="bloc-chapo" data-revele>Un trajet, trois rôles. Tout se joue dans l’habitacle.</p>
+      <p class="bloc-chapo" data-revele>Trois personnes dans la voiture, chacune à sa place.</p>
     </div>
     <div class="roles">
       <article class="role" data-revele style="--i:0">
@@ -147,15 +147,15 @@
   <section id="thematiques" class="bloc sombre thematiques" aria-labelledby="titre-thematiques">
     <div class="bloc-tete">
       <h2 id="titre-thematiques" data-revele>Thématiques</h2>
-      <p class="bloc-chapo" data-revele>La finance de marché d’abord : c’est notre formation et notre terrain. Puis tous ceux qui ont un savoir à partager.</p>
+      <p class="bloc-chapo" data-revele>On commence par la finance de marché, parce que c’est ce qu’on étudie. Les autres sujets arrivent avec les invités.</p>
     </div>
     <div id="univers" class="univers"></div>
   </section>
 
-  <!-- La voiture : une longue zone de défilement, la scène 3D reste fixe pendant qu'on descend -->
-  <section id="voiture" class="trajet" aria-label="Visite de la voiture">
+  <!-- La voiture : une scène fixe. On clique sur une place pour entrer, puis on passe d'une place à l'autre -->
+  <section id="voiture" class="trajet" aria-labelledby="titre-voiture">
     <span id="equipe" class="ancre-equipe" aria-hidden="true"></span>
-    <div class="ecran">
+    <div class="ecran" data-vue="exterieur">
       <picture class="affiche" aria-hidden="true">
         <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="assets/photos/voiture-portrait.webp">
         <source type="image/webp" srcset="assets/photos/voiture-paysage.webp">
@@ -164,39 +164,39 @@
       <div id="voiture3d" class="voiture3d" aria-hidden="true"></div>
       <p class="chargement" aria-hidden="true"><span></span></p>
 
-      <div class="etape vue" data-de="0" data-a=".09">
-        <h2 class="etape-titre">Montez.</h2>
-        <p class="etape-texte">DRIVE se tourne dans un SUV. Faites défiler pour monter à bord.</p>
-        <span class="defiler" aria-hidden="true">Défiler</span>
+      <div class="voiture-intro">
+        <h2 id="titre-voiture" class="etape-titre">Montez.</h2>
+        <p class="etape-texte">Trois places, trois caméras. Cliquez sur une place pour entrer dans la voiture et rencontrer l’équipe.</p>
       </div>
 
-      <div class="etape" data-de=".12" data-a=".24">
-        <h2 class="etape-titre">Trois places.<br>Trois caméras.</h2>
-        <p class="etape-texte">Un conducteur, un intervieweur, un invité. Et une heure de route.</p>
+      <div class="points">
+        <button type="button" class="point" data-aller="conducteur"><span class="point-rond" aria-hidden="true"></span><span class="point-nom">Lilian, au volant</span></button>
+        <button type="button" class="point" data-aller="interview"><span class="point-rond" aria-hidden="true"></span><span class="point-nom">Raphaël, à l’arrière</span></button>
+        <button type="button" class="point" data-aller="invite"><span class="point-rond" aria-hidden="true"></span><span class="point-nom">Votre place</span></button>
       </div>
 
-      <article class="fiche" data-de=".33" data-a=".50" data-siege="conducteur">
+      <article class="fiche" data-siege="conducteur" aria-live="polite">
         <span class="fiche-place">Au volant</span>
         <h3 class="fiche-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h3>
         <p class="fiche-role" data-equipe="0" data-champ="role"></p>
         <p class="fiche-bio" data-equipe="0" data-champ="bio"></p>
       </article>
 
-      <article class="fiche" data-de=".54" data-a=".70" data-siege="interview">
+      <article class="fiche" data-siege="interview" aria-live="polite">
         <span class="fiche-place">À l’arrière, derrière le conducteur</span>
         <h3 class="fiche-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h3>
         <p class="fiche-role" data-equipe="1" data-champ="role"></p>
         <p class="fiche-bio" data-equipe="1" data-champ="bio"></p>
       </article>
 
-      <article class="fiche fiche-invite" data-de=".75" data-a="1.01" data-siege="invite">
-        <span class="fiche-place">Derrière le passager</span>
+      <article class="fiche fiche-invite" data-siege="invite" aria-live="polite">
+        <span class="fiche-place">À l’arrière, derrière le passager</span>
         <h3 class="fiche-nom">Votre place.</h3>
-        <p class="fiche-bio">Expert des marchés, de la tech, de l’entreprise ou de la vie publique : la place de l’invité vous attend. Et si vous voulez accompagner DRIVE, parlons partenariat.</p>
-        <a class="bouton bouton-marine" href="#contact" data-objet="Être invité">Prendre place</a>
+        <p class="fiche-bio">C’est la place de l’invité. Si vous connaissez bien votre sujet, que ce soit les marchés, la tech ou la politique, elle peut être pour vous. Pour la prendre, ou pour nous aider à faire rouler DRIVE, écrivez-nous.</p>
+        <a class="bouton bouton-or" href="#contact" data-objet="Être invité">Prendre place</a>
       </article>
 
-      <div class="jauge" aria-hidden="true"><span></span></div>
+      <nav class="voiture-nav" aria-label="Se déplacer dans la voiture"></nav>
     </div>
   </section>
 
@@ -228,13 +228,13 @@
     </div>
     <div class="bloc-tete">
       <h2 id="titre-reseaux" data-revele>Réseaux</h2>
-      <p class="bloc-chapo" data-revele>Les épisodes en entier sur YouTube, les meilleurs passages partout ailleurs.</p>
+      <p class="bloc-chapo" data-revele>Les épisodes complets sont sur YouTube. Les extraits passent sur TikTok, Instagram et LinkedIn.</p>
     </div>
     <div class="reseaux">
-      <a class="reseau" data-reseau="youtube"><img src="assets/logos/youtube-chrome-grand.png" alt="" width="441" height="320" loading="lazy"><span class="reseau-nom">YouTube</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="tiktok"><img src="assets/logos/tiktok-chrome-grand.png" alt="" width="276" height="320" loading="lazy"><span class="reseau-nom">TikTok</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="instagram"><img src="assets/logos/instagram-chrome-grand.png" alt="" width="312" height="320" loading="lazy"><span class="reseau-nom">Instagram</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="linkedin"><img src="assets/logos/linkedin-chrome-grand.png" alt="" width="308" height="320" loading="lazy"><span class="reseau-nom">LinkedIn</span><span class="reseau-etat">Bientôt</span></a>
+      <a class="reseau" data-reseau="youtube"><img src="assets/logos/youtube-couleur.webp" alt="" width="435" height="320" loading="lazy"><span class="reseau-nom">YouTube</span><span class="reseau-etat">Bientôt</span></a>
+      <a class="reseau" data-reseau="tiktok"><img src="assets/logos/tiktok-couleur.webp" alt="" width="310" height="320" loading="lazy"><span class="reseau-nom">TikTok</span><span class="reseau-etat">Bientôt</span></a>
+      <a class="reseau" data-reseau="instagram"><img src="assets/logos/instagram-couleur.webp" alt="" width="310" height="320" loading="lazy"><span class="reseau-nom">Instagram</span><span class="reseau-etat">Bientôt</span></a>
+      <a class="reseau" data-reseau="linkedin"><img src="assets/logos/linkedin-couleur.webp" alt="" width="309" height="320" loading="lazy"><span class="reseau-nom">LinkedIn</span><span class="reseau-etat">Bientôt</span></a>
     </div>
   </section>
 
@@ -249,7 +249,7 @@
       </figure>
       <div class="ressources-texte">
         <h3>Le lexique</h3>
-        <p class="ressources-intro">Les mots qui reviennent dans nos épisodes, expliqués simplement. Un lexique par univers, la finance d’abord.</p>
+        <p class="ressources-intro">Les mots techniques qu’on entend dans les épisodes, avec une définition courte. Il y a un lexique par thématique.</p>
         <div class="filtres lexique-onglets" role="group" aria-label="Choisir le lexique d’une thématique" hidden></div>
         <dl class="lexique" id="lexique"></dl>
       </div>
@@ -265,8 +265,8 @@
     </div>
     <div class="contact-grille">
       <div class="contact-gauche">
-        <h2 id="titre-contact" class="contact-titre" data-revele>Expert dans votre domaine&nbsp;?<br>Montez à l’arrière.</h2>
-        <p class="contact-texte" data-revele>Pour être invité, nous recommander quelqu’un, proposer un partenariat ou poser une simple question : écrivez-nous. On vous répond rapidement.</p>
+        <h2 id="titre-contact" class="contact-titre" data-revele>Expert dans votre domaine&nbsp;?<br><span class="or">Montez à l’arrière.</span></h2>
+        <p class="contact-texte" data-revele>Vous voulez être invité, nous recommander quelqu’un ou proposer un partenariat, ou vous avez juste une question&nbsp;? Écrivez-nous, on vous répond vite.</p>
         <div class="contact-mail" data-revele>
           <span class="contact-mail-titre">Notre adresse</span>
           <a class="contact-mail-lien" data-lien="email" data-sujet="Contact DRIVE" data-texte href="#"></a>
@@ -294,7 +294,7 @@
         </div>
         <label class="champ"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
         <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="bouton bouton-blanc" type="submit">Envoyer</button>
+        <button class="bouton bouton-or" type="submit">Envoyer</button>
         <p class="form-etat" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -308,7 +308,7 @@
   </div>
   <a class="pied-mail" data-lien="email" data-texte href="#"></a>
   <div class="pied-mention">
-    <span>Média indépendant animé par deux étudiants en finance de marché d’ESCP Business School. Photos : Unsplash. © <span id="annee"></span> DRIVE</span>
+    <span>Média indépendant animé par deux étudiants en finance de marché d’ESCP Business School. Photos&nbsp;: Unsplash. © <span id="annee"></span> DRIVE</span>
     <a href="mentions-legales.html">Mentions légales</a>
   </div>
 </footer>
