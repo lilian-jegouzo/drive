@@ -32,15 +32,15 @@ window.DRIVE = {
   themes: [
     { id: 'finance',    nom: 'Finance & marchés', photo: 'assets/photos/bougies',
       phrase: 'Traders, structureurs, sales et gérants expliquent comment on travaille vraiment sur les marchés.' },
-    { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/tech',
+    { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/ordinateur',
       phrase: 'Des gens qui fabriquent des logiciels, des puces ou des modèles d’IA, et ceux qui les financent.' },
-    { id: 'entreprendre', nom: 'Entreprendre',    photo: '',
+    { id: 'entreprendre', nom: 'Entreprendre',    photo: 'assets/photos/equipe',
       phrase: 'Des fondateurs racontent comment ils ont lancé leur entreprise, et ce qui a coincé.' },
-    { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/gratte-ciel',
+    { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/billets',
       phrase: 'Ce que les taux et l’inflation changent pour les entreprises et pour notre épargne.' },
-    { id: 'politique',  nom: 'Politique',         photo: '',
+    { id: 'politique',  nom: 'Politique',         photo: 'assets/photos/hemicycle',
       phrase: 'Des élus et ceux qui les conseillent expliquent comment une décision se prend.' },
-    { id: 'societe',    nom: 'Société',           photo: '',
+    { id: 'societe',    nom: 'Société',           photo: 'assets/photos/foule',
       phrase: 'Des sportifs, des artistes ou des journalistes qui racontent leur parcours.' }
   ],
 

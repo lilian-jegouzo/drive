@@ -17,7 +17,7 @@
     return '<picture><source type="image/webp" srcset="'+src+'" sizes="'+sizes+'"><img'+(cls?' class="'+cls+'"':'')+' src="'+nom+'-'+tailles[1]+'.jpg" alt="'+esc(alt||'')+'" loading="lazy" decoding="async"></picture>';
   };
   // tailles disponibles selon la photo (paysage : 960/1600/2400, sinon 600/900/1300)
-  var TAILLES = {'assets/photos/bougies':[960,1600,2400],'assets/photos/nyse':[960,1600,2400],'assets/photos/courbe':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
+  var TAILLES = {'assets/photos/bougies':[960,1600,2400],'assets/photos/voiture-nuit':[960,1600,2400],'assets/photos/terre-nuit':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
   var tailles = function(nom){ return TAILLES[nom] || [600,900,1300]; };
 
   if(D.logo !== 'droit') document.body.classList.add('logo-vitesse');
@@ -82,9 +82,12 @@
         '<span class="univers-une-nom">'+esc(une.nom).replace(/ &amp; /g, '&nbsp;&amp; ')+'</span>'+
         '<span class="univers-une-phrase">'+esc(une.phrase)+'</span>'+
         '<span class="univers-une-lien">Voir les épisodes</span></span></a></div>'+
-      (autres.length ? '<ul class="univers-liste">'+autres.map(function(t, i){
+      // Sur écran tactile, pas de survol : chaque ligne montre sa photo en petit
+      (autres.length ? '<ul class="univers-liste'+(survolFin ? '' : ' vignettes')+'">'+autres.map(function(t, i){
         return '<li data-revele style="--i:'+(i%3)+'"><a class="univers-ligne" href="'+lien(t)+'"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
-          '<span class="univers-nom">'+esc(t.nom)+'</span><span class="univers-phrase">'+esc(t.phrase)+'</span>'+
+          '<span class="univers-nom">'+esc(t.nom)+'</span>'+
+          (!survolFin ? '<span class="univers-vignette">'+(t.photo ? photo(t.photo, tailles(t.photo), '96px', '') : '')+'</span>' : '')+
+          '<span class="univers-phrase">'+esc(t.phrase)+'</span>'+
           '<span class="univers-fleche" aria-hidden="true">→</span></a></li>';
       }).join('')+'</ul>' : '');
 
