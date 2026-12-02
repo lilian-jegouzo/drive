@@ -13,6 +13,10 @@ window.DRIVE = {
   /* Matière du DRIVE 3D en haut de page : 'chrome' ou 'bicolore' (chrome et bleu nuit) */
   matiere: 'chrome',
 
+  /* ACCROCHE du haut de page. Le signe | marque un retour à la ligne.
+     Autres pistes : 'Un trajet.|Un expert.|Sans filtre.'  ·  'Ceux qui savent,|à l’arrière.' */
+  accroche: 'Les experts,|en voiture.',
+
   /* Liens des réseaux. Laisser '' tant que le compte n'existe pas : le lien est alors masqué. */
   liens: {
     youtube:   '',
@@ -22,20 +26,44 @@ window.DRIVE = {
     email:     'drivemedia.contact@gmail.com'
   },
 
-  /* ÉPISODES : copier un bloc { ... }, le plus récent en premier.
-     youtube = l'identifiant de la vidéo, c'est-à-dire ce qui suit "v=" dans le lien
-     (https://www.youtube.com/watch?v=AbCdEf12345 → 'AbCdEf12345').
-     La miniature est récupérée automatiquement. */
+  /* THÉMATIQUES : les univers de DRIVE, dans l'ordre d'affichage. Le premier est mis en avant.
+     id     = un mot court sans accent (sert aux filtres et aux adresses, ex. #episodes?theme=tech)
+     photo  = une photo du dossier assets/photos, sans la taille ni l'extension (facultatif) */
+  themes: [
+    { id: 'finance',    nom: 'Finance & marchés', photo: 'assets/photos/bougies',
+      phrase: 'Traders, structureurs, sales, gérants : ceux qui font les marchés, racontés de l’intérieur.' },
+    { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/tech',
+      phrase: 'Ceux qui construisent les outils de demain, et ceux qui les financent.' },
+    { id: 'entreprendre', nom: 'Entreprendre',    photo: '',
+      phrase: 'Créer, lever des fonds, recruter, se tromper, recommencer.' },
+    { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/gratte-ciel',
+      phrase: 'Taux, inflation, croissance : ce qui pèse sur nos vies et nos portefeuilles.' },
+    { id: 'politique',  nom: 'Politique',         photo: '',
+      phrase: 'Ceux qui décident, et ceux qui conseillent ceux qui décident.' },
+    { id: 'societe',    nom: 'Société',           photo: '',
+      phrase: 'Sport, culture, médias : des parcours qui parlent au-delà des chiffres.' }
+  ],
+
+  /* ÉPISODES : copier le bloc d'exemple ci-dessous (sans les lignes de commentaire qui l'entourent),
+     le plus récent en premier.
+     youtube  = l'identifiant de la vidéo, c'est-à-dire ce qui suit "v=" dans le lien
+                (https://www.youtube.com/watch?v=AbCdEf12345 → 'AbCdEf12345').
+                La miniature est récupérée automatiquement, la vidéo s'ouvre dans le site.
+     theme    = l'id d'une thématique ci-dessus ('finance', 'tech', ...)
+     portrait = une photo de l'invité dans assets/photos (facultatif, sinon la miniature de la vidéo) */
   episodes: [
     /*
     {
       numero: 1,
       invite: 'Prénom Nom',
       role: 'Trader actions, banque X',
+      theme: 'finance',
       titre: 'Le titre de l’épisode',
       date: '2027-01-27',
+      duree: '42 min',
       youtube: 'AbCdEf12345',
-      resume: 'Deux phrases sur ce qu’on apprend dans l’épisode.'
+      resume: 'Deux phrases sur ce qu’on apprend dans l’épisode.',
+      portrait: ''
     },
     */
   ],
@@ -48,24 +76,76 @@ window.DRIVE = {
     {
       titre: 'Sales, trading, structuration : qui fait quoi en salle de marché',
       date: '2026-11-24',
+      theme: 'finance',
       lien: 'articles/qui-fait-quoi.html',
       image: 'assets/photos/cotations',
       chapo: 'Les trois métiers du front office, expliqués simplement, avant nos premiers épisodes.'
     }
   ],
 
+  /* LEXIQUE (section Ressources) : un lexique par thématique, dans l'ordre d'affichage.
+     Chaque ligne : ['Le mot', 'Sa définition.'] */
+  lexique: {
+    finance: [
+      ['Front office', 'Les équipes au contact des clients et du marché : sales, traders, structureurs.'],
+      ['Sales', 'Gère la relation avec les clients institutionnels (fonds, assureurs, entreprises) et leur propose des idées et des produits.'],
+      ['Trader', 'Cote des prix, prend et couvre des positions, et répond du résultat de son book.'],
+      ['Structureur', 'Conçoit des produits sur mesure en assemblant obligations et dérivés pour répondre au besoin d’un client.'],
+      ['Quant', 'Construit les modèles de valorisation et les outils de gestion du risque.'],
+      ['Dérivé', 'Contrat dont la valeur dépend d’un actif sous-jacent : action, taux, devise, matière première.'],
+      ['Option', 'Le droit, sans obligation, d’acheter (call) ou de vendre (put) un actif à un prix fixé à l’avance.'],
+      ['Delta', 'De combien bouge le prix d’une option quand le sous-jacent bouge d’une unité.'],
+      ['Volatilité implicite', 'L’amplitude de mouvement que le marché anticipe, lue dans le prix des options.'],
+      ['Autocall', 'Produit structuré remboursé par anticipation si le sous-jacent dépasse un seuil à une date d’observation. Très répandu en France.'],
+      ['Market making', 'Coter en permanence un prix d’achat et un prix de vente, et gagner l’écart entre les deux.'],
+      ['P&L', 'Profit and loss : le résultat, gain ou perte, d’une position ou d’un desk.']
+    ],
+    tech: [
+      ['IA générative', 'Des modèles qui produisent du texte, des images ou du code à partir de ce qu’ils ont appris sur d’immenses volumes de données.'],
+      ['Cloud', 'Louer à distance de la puissance de calcul et du stockage, plutôt que d’acheter ses propres serveurs.'],
+      ['SaaS', 'Software as a Service : un logiciel utilisé en ligne et payé par abonnement.'],
+      ['Open source', 'Un logiciel dont le code est public : chacun peut le lire, le modifier et le redistribuer selon sa licence.'],
+      ['Cybersécurité', 'L’ensemble des moyens qui protègent les systèmes et les données contre les attaques et les fuites.'],
+      ['Semi-conducteur', 'Le matériau des puces électroniques et, par extension, l’industrie qui les conçoit et les fabrique.']
+    ],
+    entreprendre: [
+      ['Levée de fonds', 'Ouvrir le capital de son entreprise à des investisseurs, en échange de l’argent qui finance sa croissance.'],
+      ['Business angel', 'Un particulier qui investit son propre argent dans une jeune entreprise, souvent avec ses conseils et son réseau.'],
+      ['Seed', 'Le premier tour de financement, qui sert à prouver que le produit trouve son marché.'],
+      ['Valorisation', 'Le prix estimé de l’entreprise, qui fixe la part du capital cédée lors d’une levée.'],
+      ['Burn rate', 'L’argent que l’entreprise dépense chaque mois au-delà de ses recettes.'],
+      ['Exit', 'La sortie des investisseurs, par la revente de l’entreprise ou son introduction en Bourse.']
+    ],
+    economie: [
+      ['Inflation', 'La hausse générale et durable des prix, qui réduit le pouvoir d’achat de la monnaie.'],
+      ['PIB', 'Produit intérieur brut : la valeur de tout ce qu’un pays produit en un an.'],
+      ['Taux directeur', 'Le taux auquel la banque centrale prête aux banques. Il oriente tous les autres taux de l’économie.'],
+      ['Politique monétaire', 'Les décisions de la banque centrale sur les taux et la quantité de monnaie, pour tenir l’inflation.'],
+      ['Récession', 'Un recul de l’activité. On parle souvent de récession après deux trimestres de baisse du PIB d’affilée.'],
+      ['Dette publique', 'Ce que doivent l’État, les collectivités et la Sécurité sociale, souvent exprimé en pourcentage du PIB.']
+    ],
+    politique: [
+      ['Loi de finances', 'Le texte qui fixe chaque année les recettes et les dépenses de l’État : le budget.'],
+      ['49.3', 'Article de la Constitution qui permet au gouvernement de faire adopter un texte sans vote, sauf si une motion de censure est votée.'],
+      ['Motion de censure', 'Le vote par lequel l’Assemblée nationale peut renverser le gouvernement, à la majorité absolue des députés.'],
+      ['Commission européenne', 'L’exécutif de l’Union européenne : elle propose les lois européennes et veille à leur application.'],
+      ['Régulateur', 'Une autorité indépendante qui encadre un secteur. Pour les marchés financiers en France, c’est l’AMF.'],
+      ['Lobbying', 'Les actions d’entreprises, de syndicats ou d’associations pour peser sur les décisions publiques.']
+    ]
+  },
+
   /* L'ÉQUIPE */
   equipe: [
     {
       nom: 'Lilian Jégouzo',
       role: 'Co-fondateur · au volant',
-      bio: 'Étudiant à ESCP Business School. Se destine à la structuration.',
+      bio: 'Étudiant en finance de marché à ESCP Business School. Se destine à la structuration.',
       linkedin: ''
     },
     {
       nom: 'Raphaël Chouraqui',
       role: 'Co-fondateur · à l’interview',
-      bio: 'Étudiant à ESCP Business School. Se destine au trading.',
+      bio: 'Étudiant en finance de marché à ESCP Business School. Se destine au trading.',
       linkedin: ''
     }
   ]

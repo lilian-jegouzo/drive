@@ -1,0 +1,14 @@
+{
+  "name": "DRIVE · Les experts, en voiture",
+  "short_name": "DRIVE",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "minimal-ui",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

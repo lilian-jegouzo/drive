@@ -9,14 +9,27 @@
   var mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   var date = function(s){if(!s)return '';var p=s.split('-');return (+p[2])+' '+mois[+p[1]-1]+' '+p[0];};
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var survolFin = matchMedia('(hover: hover) and (pointer: fine)').matches;
   // une photo en WebP (plusieurs tailles) avec une version JPEG de repli
   var photo = function(nom, tailles, sizes, alt, cls){
     if(!nom) return '';
     var src = tailles.map(function(w){return nom+'-'+w+'.webp '+w+'w';}).join(', ');
     return '<picture><source type="image/webp" srcset="'+src+'" sizes="'+sizes+'"><img'+(cls?' class="'+cls+'"':'')+' src="'+nom+'-'+tailles[1]+'.jpg" alt="'+esc(alt||'')+'" loading="lazy" decoding="async"></picture>';
   };
+  // tailles disponibles selon la photo (paysage : 960/1600/2400, sinon 600/900/1300)
+  var TAILLES = {'assets/photos/bougies':[960,1600,2400],'assets/photos/nyse':[960,1600,2400],'assets/photos/courbe':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
+  var tailles = function(nom){ return TAILLES[nom] || [600,900,1300]; };
 
   if(D.logo !== 'droit') document.body.classList.add('logo-vitesse');
+
+  /* ---------- Accroche du haut de page ---------- */
+  if(D.accroche && $('.accroche')) $('.accroche').innerHTML = String(D.accroche).split('|').map(esc).join('<br>');
+
+  /* ---------- Thématiques ---------- */
+  var themes = (D.themes || []).filter(function(t){ return t && t.id && t.nom; });
+  var theme = function(id){ for(var i=0;i<themes.length;i++) if(themes[i].id===id) return themes[i]; return null; };
+  var nomTheme = function(id){ var t = theme(id); return t ? t.nom : ''; };
+  var idsThemes = themes.map(function(t){ return t.id; });
 
   /* ---------- Liens : masqués tant qu'ils sont vides ---------- */
   var urlDe = function(k, sujet){
@@ -57,41 +70,206 @@
     });
   });
 
+  /* ---------- Thématiques : la finance en grand, puis les autres univers en lignes ---------- */
+  var univers = $('#univers');
+  if(univers && themes.length){
+    var une = themes[0], autres = themes.slice(1);
+    var lien = function(t){ return '#episodes?theme=' + encodeURIComponent(t.id); };
+    univers.innerHTML =
+      '<div class="univers-une-cadre" data-revele><a class="univers-une carte-3d" href="'+lien(une)+'">'+
+        (une.photo ? '<span class="univers-une-image">'+photo(une.photo, tailles(une.photo), '(max-width:820px) 100vw, 92vw', '')+'</span>' : '')+
+        '<span class="univers-une-texte"><span class="univers-surtitre">Le cœur de DRIVE</span>'+
+        '<span class="univers-une-nom">'+esc(une.nom).replace(/ &amp; /g, '&nbsp;&amp; ')+'</span>'+
+        '<span class="univers-une-phrase">'+esc(une.phrase)+'</span>'+
+        '<span class="univers-une-lien">Voir les épisodes</span></span></a></div>'+
+      (autres.length ? '<ul class="univers-liste">'+autres.map(function(t, i){
+        return '<li data-revele style="--i:'+(i%3)+'"><a class="univers-ligne" href="'+lien(t)+'"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
+          '<span class="univers-nom">'+esc(t.nom)+'</span><span class="univers-phrase">'+esc(t.phrase)+'</span>'+
+          '<span class="univers-fleche" aria-hidden="true">→</span></a></li>';
+      }).join('')+'</ul>' : '');
+
+    // Au survol d'une ligne, sa photo suit la souris (ordinateur seulement)
+    if(survolFin && !calme && $$('.univers-ligne[data-photo]').length){
+      var apercu = document.createElement('div'); apercu.className = 'univers-apercu'; apercu.setAttribute('aria-hidden','true');
+      apercu.innerHTML = '<img alt="">'; document.body.appendChild(apercu);
+      var img = apercu.firstChild, cx = 0, cy = 0, x = 0, y = 0, actif = false, boucle = 0;
+      var anime = function(){
+        var nx = x + (cx - x) * .16, ny = y + (cy - y) * .16, vx = nx - x; x = nx; y = ny;
+        apercu.style.transform = 'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+Math.max(-7, Math.min(7, vx * .3)).toFixed(2)+'deg)';
+        boucle = (actif || Math.abs(cx - x) > .5 || Math.abs(cy - y) > .5) ? requestAnimationFrame(anime) : 0;
+      };
+      var vers = function(e){ cx = e.clientX + 32; cy = e.clientY - apercu.offsetHeight / 2; };
+      $$('.univers-ligne[data-photo]').forEach(function(a){
+        var nom = a.dataset.photo;
+        a.addEventListener('pointerenter', function(e){
+          img.onerror = function(){ img.onerror = null; img.src = nom + '-900.jpg'; };
+          img.src = nom + '-600.webp';
+          vers(e); if(!apercu.classList.contains('vu')){ x = cx; y = cy; }
+          actif = true; apercu.classList.add('vu'); if(!boucle) boucle = requestAnimationFrame(anime);
+        });
+        a.addEventListener('pointermove', vers);
+        a.addEventListener('pointerleave', function(){ actif = false; apercu.classList.remove('vu'); });
+      });
+      addEventListener('scroll', function(){ if(actif){ actif = false; apercu.classList.remove('vu'); } }, {passive:true});
+    }
+  }
+
+  /* ---------- Filtres par thématique (épisodes, articles) ---------- */
+  var filtres = {};
+  var barreFiltres = function(nom, ids, rendu){
+    var barre = $('[data-filtres="'+nom+'"]');
+    if(!barre || ids.length < 2){ if(barre) barre.hidden = true; rendu('tout'); return; }
+    barre.hidden = false;
+    barre.innerHTML = ['tout'].concat(ids).map(function(id){
+      return '<button type="button" class="filtre" data-id="'+esc(id)+'" aria-pressed="false">'+esc(id==='tout' ? 'Tout' : nomTheme(id))+'</button>';
+    }).join('');
+    var choisir = function(id, adresse){
+      if(id !== 'tout' && ids.indexOf(id) < 0) id = 'tout';
+      $$('[data-filtres="'+nom+'"] .filtre').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+      rendu(id);
+      if(adresse && history.replaceState) history.replaceState(null, '', '#' + nom + (id === 'tout' ? '' : '?theme=' + id));
+    };
+    barre.addEventListener('click', function(e){ var b = e.target.closest('.filtre'); if(b) choisir(b.dataset.id, true); });
+    filtres[nom] = choisir;
+    choisir('tout');
+  };
+  var themesDe = function(liste){
+    return idsThemes.filter(function(id){ return liste.some(function(x){ return x.theme === id; }); });
+  };
+
   /* ---------- Épisodes ---------- */
   var eps = D.episodes || [];
   var boite = $('#liste-episodes');
+  var miniature = function(e){ return e.miniature || (e.youtube ? 'https://i.ytimg.com/vi/'+encodeURIComponent(e.youtube)+'/hqdefault.jpg' : ''); };
+  var urlYoutube = function(e){ return e.youtube ? 'https://www.youtube.com/watch?v='+encodeURIComponent(e.youtube) : '#episodes'; };
+  var carteEpisode = function(e, i){
+    var img = miniature(e) ? '<img loading="lazy" decoding="async" src="'+esc(miniature(e))+'" alt="" onerror="this.remove()">' : '';
+    var meta = ['Épisode '+esc(e.numero), esc(nomTheme(e.theme)), esc(e.duree), date(e.date)].filter(Boolean).join(' · ');
+    return '<a class="ep" style="--i:'+(i%3)+'" href="'+urlYoutube(e)+'" data-ep="'+eps.indexOf(e)+'" target="_blank" rel="noopener">'+
+      '<span class="ep-image">'+img+'<span class="ep-lecture" aria-hidden="true"></span></span>'+
+      '<span class="ep-meta">'+meta+'</span>'+
+      '<span class="ep-titre">'+esc(e.titre)+'</span>'+
+      '<span class="ep-invite">'+esc(e.invite)+(e.role?', '+esc(e.role):'')+'</span>'+
+      (e.resume ? '<span class="ep-resume">'+esc(e.resume)+'</span>' : '')+'</a>';
+  };
   if(boite){
     if(!eps.length){
+      var aVenir = themes.slice(1).map(function(t){ return '<li>'+esc(t.nom)+'</li>'; }).join('');
       boite.innerHTML = '<div class="bientot" data-revele><div class="bientot-texte"><div class="bientot-titre">Premier épisode<br>en route.</div>'+
-        '<p>Le tournage de la saison 1 commence. Abonnez-vous pour voir le premier épisode dès sa sortie.</p>'+
-        (L.youtube ? '<a class="bouton bouton-blanc" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-blanc" href="#contact">Proposer un invité</a>')+
+        '<p>Le tournage de la saison 1 commence, avec la finance de marché en tête. Abonnez-vous pour voir le premier épisode dès sa sortie.</p>'+
+        (aVenir ? '<div class="bientot-programme"><span>Ensuite au programme</span><ul>'+aVenir+'</ul></div>' : '')+
+        (L.youtube ? '<a class="bouton bouton-blanc" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-blanc" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>')+
         '</div><div class="bientot-image">'+photo('assets/photos/route',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra fixée sur le pare-brise, sur la route au coucher du soleil')+'</div></div>';
     } else {
-      boite.innerHTML = eps.map(function(e, i){
-        var url = e.youtube ? 'https://www.youtube.com/watch?v='+encodeURIComponent(e.youtube) : '#';
-        var img = e.youtube ? '<img loading="lazy" src="https://i.ytimg.com/vi/'+encodeURIComponent(e.youtube)+'/hqdefault.jpg" alt="">' : '';
-        return '<a class="ep" data-revele style="--i:'+(i%3)+'" href="'+url+'" target="_blank" rel="noopener"><div class="ep-image">'+img+'</div>'+
-          '<div class="ep-meta">Épisode '+esc(e.numero)+(e.date?' · '+date(e.date):'')+'</div>'+
-          '<div class="ep-titre">'+esc(e.titre)+'</div>'+
-          '<div class="ep-invite">'+esc(e.invite)+(e.role?', '+esc(e.role):'')+'</div></a>';
-      }).join('');
+      var renduEps = function(id){
+        var liste = eps.filter(function(e){ return id === 'tout' || e.theme === id; });
+        boite.innerHTML = liste.length ? liste.map(carteEpisode).join('') :
+          '<p class="vide">Pas encore d’épisode dans cet univers. Vous connaissez la bonne personne&nbsp;? <a href="#contact" data-objet="Proposer un invité">Proposez-la</a>.</p>';
+      };
+      // tous les univers sont proposés, même encore vides : la porte est ouverte
+      barreFiltres('episodes', idsThemes.length ? idsThemes : themesDe(eps), renduEps);
+
+      // Les invités, tirés des épisodes
+      var vus = {}, invites = eps.filter(function(e){ if(!e.invite || vus[e.invite]) return false; vus[e.invite] = 1; return true; });
+      if(invites.length && $('#invites')){
+        $('#liste-invites').innerHTML = invites.map(function(e){
+          var portrait = e.portrait ? photo(e.portrait, tailles(e.portrait), '240px', '') : (miniature(e) ? '<img loading="lazy" decoding="async" src="'+esc(miniature(e))+'" alt="" onerror="this.remove()">' : '');
+          return '<a class="invite" href="'+urlYoutube(e)+'" data-ep="'+eps.indexOf(e)+'" target="_blank" rel="noopener">'+
+            '<span class="invite-portrait">'+portrait+'</span><span class="invite-nom">'+esc(e.invite)+'</span>'+
+            (e.role ? '<span class="invite-role">'+esc(e.role)+'</span>' : '')+(e.theme ? '<span class="invite-theme">'+esc(nomTheme(e.theme))+'</span>' : '')+'</a>';
+        }).join('');
+        $('#invites').hidden = false;
+      }
     }
+  }
+
+  /* ---------- Lecteur vidéo : rien de YouTube n'est chargé avant le clic ---------- */
+  var lecteur = $('#lecteur');
+  if(lecteur && typeof lecteur.showModal === 'function'){
+    var video = lecteur.querySelector('.lecteur-video'), dernier = null;
+    var fermer = function(){ if(lecteur.open) lecteur.close(); };
+    lecteur.addEventListener('close', function(){ video.innerHTML = ''; document.body.classList.remove('lecteur-ouvert'); if(dernier) dernier.focus(); });
+    lecteur.querySelector('.lecteur-fermer').addEventListener('click', fermer);
+    lecteur.addEventListener('click', function(e){ if(e.target === lecteur) fermer(); });
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('[data-ep]'); if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      var ep = eps[+a.dataset.ep]; if(!ep || !ep.youtube) return;
+      e.preventDefault(); dernier = a;
+      video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ep.youtube)+'?autoplay=1&rel=0" title="'+esc(ep.titre)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      lecteur.querySelector('.lecteur-titre').textContent = ep.titre || '';
+      lecteur.querySelector('.lecteur-invite').textContent = [ep.invite, ep.role].filter(Boolean).join(', ');
+      lecteur.querySelector('.lecteur-lien').href = urlYoutube(ep);
+      document.body.classList.add('lecteur-ouvert');
+      lecteur.showModal();
+    });
   }
 
   /* ---------- Articles ---------- */
   var arts = D.articles || [];
-  if($('#liste-articles')) $('#liste-articles').innerHTML = arts.length ? arts.map(function(a){
-    return '<a class="art" data-revele href="'+esc(a.lien)+'">'+
-      (a.image ? '<span class="art-image">'+photo(a.image,[600,1000,1600],'(max-width:820px) 100vw, 240px','')+'</span>' : '<span></span>')+
-      '<span><span class="art-date">'+date(a.date)+'</span><span class="art-titre">'+esc(a.titre)+'</span><span class="art-chapo">'+esc(a.chapo)+'</span></span>'+
-      '<span class="art-fleche" aria-hidden="true">→</span></a>';
-  }).join('') : '<p style="padding:28px 0;color:var(--gris)">Les premiers articles arrivent.</p>';
+  var listeArts = $('#liste-articles');
+  if(listeArts) barreFiltres('articles', themesDe(arts), function(id){
+    var liste = arts.filter(function(a){ return id === 'tout' || a.theme === id; });
+    listeArts.innerHTML = liste.length ? liste.map(function(a){
+      var meta = [esc(nomTheme(a.theme)), date(a.date)].filter(Boolean).join(' · ');
+      return '<a class="art" href="'+esc(a.lien)+'">'+
+        (a.image ? '<span class="art-image">'+photo(a.image,[600,1000,1600],'(max-width:820px) 100vw, 240px','')+'</span>' : '<span></span>')+
+        '<span><span class="art-date">'+meta+'</span><span class="art-titre">'+esc(a.titre)+'</span><span class="art-chapo">'+esc(a.chapo)+'</span></span>'+
+        '<span class="art-fleche" aria-hidden="true">→</span></a>';
+    }).join('') : '<p class="vide">Les premiers articles arrivent.</p>';
+  });
+
+  /* ---------- Lexique : un onglet par thématique ---------- */
+  var lex = D.lexique || {}, dl = $('#lexique'), onglets = $('.lexique-onglets');
+  var idsLex = idsThemes.filter(function(id){ return lex[id] && lex[id].length; });
+  Object.keys(lex).forEach(function(id){ if(idsLex.indexOf(id) < 0 && lex[id] && lex[id].length) idsLex.push(id); });
+  if(dl && idsLex.length){
+    var renduLex = function(id){
+      dl.innerHTML = (lex[id] || []).map(function(l){ return '<dt>'+esc(l[0])+'</dt><dd>'+esc(l[1])+'</dd>'; }).join('');
+      $$('.lexique-onglets .filtre').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+    };
+    if(onglets && idsLex.length > 1){
+      onglets.hidden = false;
+      onglets.innerHTML = idsLex.map(function(id){ return '<button type="button" class="filtre" data-id="'+esc(id)+'" aria-pressed="false">'+esc(nomTheme(id) || id)+'</button>'; }).join('');
+      onglets.addEventListener('click', function(e){ var b = e.target.closest('.filtre'); if(b) renduLex(b.dataset.id); });
+    }
+    renduLex(idsLex[0]);
+  }
+
+  /* ---------- Adresse avec filtre (#episodes?theme=tech) : on filtre, puis on descend à la section ---------- */
+  var suivreAdresse = function(){
+    var m = /^#(episodes|articles)\?theme=([\w-]+)$/.exec(location.hash);
+    if(!m) return;
+    if(filtres[m[1]]) filtres[m[1]](m[2], false);
+    var sec = document.getElementById(m[1]);
+    if(sec) sec.scrollIntoView({behavior: calme ? 'auto' : 'smooth'});
+  };
+  addEventListener('hashchange', suivreAdresse);
+  if(/\?theme=/.test(location.hash)) addEventListener('load', suivreAdresse);
 
   /* ---------- L'équipe, sur les fiches de la voiture ---------- */
   $$('[data-equipe]').forEach(function(el){
     var m = (D.equipe || [])[+el.dataset.equipe];
     if (m && m[el.dataset.champ]) el.textContent = m[el.dataset.champ];
   });
+
+  /* ---------- Données structurées : réseaux et épisodes, pour les moteurs de recherche ---------- */
+  (function(){
+    var memes = ['youtube','tiktok','instagram','linkedin'].map(function(k){ return L[k]; }).filter(Boolean);
+    var graphe = [];
+    if(memes.length) graphe.push({'@type':'Organization','@id':'https://drivelemedia.fr/#drive','name':'DRIVE','sameAs':memes});
+    eps.forEach(function(e){
+      if(!e.youtube) return;
+      var v = {'@type':'VideoObject','name':e.titre || ('Épisode '+e.numero),'description':e.resume || e.titre || '','thumbnailUrl':miniature(e),
+        'embedUrl':'https://www.youtube-nocookie.com/embed/'+e.youtube,'url':urlYoutube(e),'inLanguage':'fr','publisher':{'@id':'https://drivelemedia.fr/#drive'}};
+      if(e.date) v.uploadDate = e.date;
+      var mn = /(\d+)\s*min/.exec(e.duree || ''); if(mn) v.duration = 'PT' + mn[1] + 'M';
+      graphe.push(v);
+    });
+    if(!graphe.length) return;
+    var s = document.createElement('script'); s.type = 'application/ld+json';
+    s.textContent = JSON.stringify({'@context':'https://schema.org','@graph':graphe});
+    document.head.appendChild(s);
+  })();
 
   /* ---------- Barre du haut et menu ---------- */
   var barre = $('.barre'), burger = $('.burger'), menu = $('#menu');
@@ -108,7 +286,7 @@
     burger.addEventListener('click', function(){ ouvrir(burger.getAttribute('aria-expanded') !== 'true'); });
     menu.addEventListener('click', function(e){ if(e.target.closest('a')) ouvrir(false); });
     addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden) ouvrir(false); });
-    addEventListener('resize', function(){ if(innerWidth > 1000 && !menu.hidden) ouvrir(false); });
+    addEventListener('resize', function(){ if(getComputedStyle(burger).display === 'none' && !menu.hidden) ouvrir(false); });
   }
   // Lien actif dans la navigation
   var liensNav = $$('.nav a');
@@ -151,12 +329,13 @@
   }
 
   /* ---------- Cartes photo : inclinaison 3D qui suit la souris, reflet lumineux ---------- */
-  if(matchMedia('(hover: hover) and (pointer: fine)').matches && !calme){
+  if(survolFin && !calme){
     $$('.carte-3d').forEach(function(c){
+      var fort = c.classList.contains('univers-une') ? .3 : 1; // la grande carte s'incline moins
       c.addEventListener('pointermove', function(e){
         var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         c.style.transition = 'transform .15s ease-out, box-shadow .6s';
-        c.style.transform = 'rotateY(' + ((x - .5) * 12).toFixed(2) + 'deg) rotateX(' + ((.5 - y) * 10).toFixed(2) + 'deg) translateZ(10px)';
+        c.style.transform = 'rotateY(' + ((x - .5) * 12 * fort).toFixed(2) + 'deg) rotateX(' + ((.5 - y) * 10 * fort).toFixed(2) + 'deg) translateZ(10px)';
         c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
         c.classList.add('survol');
       });
@@ -186,8 +365,43 @@
   /* ---------- Formulaire : envoi par FormSubmit vers l'adresse de contact (liens.email) ---------- */
   var form = document.getElementById('form-contact');
   if(form){
+    // Domaines d'expertise : les thématiques, plus « Autre »
+    var choixDomaine = form.querySelector('#champ-domaine');
+    if(choixDomaine) choixDomaine.insertAdjacentHTML('beforeend', themes.map(function(t){ return '<option>'+esc(t.nom)+'</option>'; }).join('') + '<option>Autre</option>');
+    // Les libellés s'adaptent quand on propose quelqu'un d'autre
+    var libelles = {
+      fonction: {defaut:['Entreprise et fonction','Ex. trader, fondatrice, chercheur'], invite:['Qui proposez-vous ?','Nom, fonction, entreprise']},
+      domaine: {defaut:['Votre domaine'], invite:['Son domaine']}
+    };
+    var adapter = function(){
+      var cas = form.objet.value === 'Proposer un invité' ? 'invite' : 'defaut';
+      Object.keys(libelles).forEach(function(k){
+        var l = libelles[k][cas], span = form.querySelector('[data-libelle="'+k+'"]');
+        if(span) span.textContent = l[0];
+        if(l[1] && form[k]) form[k].placeholder = l[1];
+      });
+    };
+    form.addEventListener('change', function(e){ if(e.target.name === 'objet') adapter(); });
+    // Les liens « Proposer un invité », « Prendre place »… choisissent l'objet du message
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('[data-objet]'); if(!a) return;
+      $$('#form-contact input[name="objet"]').forEach(function(r){ if(r.value === a.dataset.objet){ r.checked = true; adapter(); } });
+    });
+
     var etat = form.querySelector('.form-etat');
     var dire = function(t, classe){ etat.textContent = t; etat.className = 'form-etat ' + (classe || ''); };
+    var echec = function(dest){
+      etat.className = 'form-etat erreur';
+      etat.innerHTML = 'L’envoi n’a pas fonctionné. Écrivez-nous directement à <a href="mailto:'+esc(dest)+'">'+esc(dest)+'</a>.';
+    };
+    var merci = function(){
+      var prenom = (form.nom.value || '').trim().split(/\s+/)[0];
+      var panneau = document.createElement('div'); panneau.className = 'form-merci'; panneau.setAttribute('tabindex', '-1'); panneau.setAttribute('role', 'status');
+      panneau.innerHTML = '<p class="form-merci-titre">Message reçu.</p><p>Merci'+(prenom ? ' '+esc(prenom) : '')+'. On revient vers vous très vite, à l’adresse indiquée.</p>'+
+        '<button type="button" class="bouton bouton-blanc">Écrire un autre message</button>';
+      form.hidden = true; form.parentNode.insertBefore(panneau, form.nextSibling); panneau.focus({preventScroll:true});
+      panneau.querySelector('button').addEventListener('click', function(){ form.reset(); adapter(); dire(''); panneau.remove(); form.hidden = false; form.nom.focus(); });
+    };
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var ok = true;
@@ -203,12 +417,12 @@
       new FormData(form).forEach(function(v, k){ if (k !== '_honey') corps[k] = v; });
       corps._subject = 'DRIVE · ' + corps.objet + ' · ' + corps.nom;
       corps._template = 'table';
-      var bouton = form.querySelector('button'); bouton.disabled = true; dire('Envoi en cours…');
+      var bouton = form.querySelector('button[type="submit"]'); bouton.disabled = true; dire('Envoi en cours…');
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(dest), {
         method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'}, body:JSON.stringify(corps)
       }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function(){ form.reset(); dire('Merci ! Votre message est bien parti. On vous répond rapidement.', 'ok'); })
-        .catch(function(){ dire('L’envoi n’a pas fonctionné. Écrivez-nous directement à ' + dest + '.', 'erreur'); })
+        .then(function(j){ if (j && (j.success === false || j.success === 'false')) throw new Error(j.message || 'refus'); dire(''); merci(); })
+        .catch(function(){ echec(dest); })
         .then(function(){ bouton.disabled = false; });
     });
   }

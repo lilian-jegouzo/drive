@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /signature/
+
+Sitemap: https://drivelemedia.fr/sitemap.xml

@@ -3,15 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DRIVE · La finance de marché, en voiture</title>
-<meta name="description" content="DRIVE, le média vidéo tourné en voiture : des interviews avec celles et ceux qui font les marchés financiers. Animé par deux étudiants d’ESCP.">
+<title>DRIVE · Les experts, en voiture</title>
+<meta name="description" content="DRIVE, le média vidéo tourné en voiture : des interviews d’experts dans leur domaine, de la finance de marché à la tech, l’entreprise, l’économie ou la politique. Animé par deux étudiants d’ESCP.">
+<link rel="canonical" href="https://drivelemedia.fr/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="DRIVE · La finance de marché, en voiture">
-<meta property="og:description" content="Des interviews en voiture avec celles et ceux qui font les marchés financiers.">
+<meta property="og:site_name" content="DRIVE">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://drivelemedia.fr/">
+<meta property="og:title" content="DRIVE · Les experts, en voiture">
+<meta property="og:description" content="Des interviews en voiture avec des experts dans leur domaine : finance de marché d’abord, puis tech, entreprise, économie, politique.">
 <meta property="og:image" content="https://drivelemedia.fr/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le mot DRIVE en chrome sur fond blanc">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DRIVE · Les experts, en voiture">
+<meta name="twitter:description" content="Des interviews en voiture avec des experts dans leur domaine, de la finance de marché à la politique.">
+<meta name="twitter:image" content="https://drivelemedia.fr/assets/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icones/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://drivelemedia.fr/#drive","name":"DRIVE","url":"https://drivelemedia.fr/","logo":"https://drivelemedia.fr/assets/icones/icone-512.png","email":"drivemedia.contact@gmail.com","description":"Média vidéo indépendant tourné en voiture : des interviews d’experts dans leur domaine, avec la finance de marché comme cœur.","founder":[{"@type":"Person","name":"Lilian Jégouzo"},{"@type":"Person","name":"Raphaël Chouraqui"}]},
+ {"@type":"WebSite","@id":"https://drivelemedia.fr/#site","url":"https://drivelemedia.fr/","name":"DRIVE","inLanguage":"fr-FR","publisher":{"@id":"https://drivelemedia.fr/#drive"}}
+]}
+</script>
 <link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -25,6 +44,7 @@
   </a>
   <nav class="nav" aria-label="Navigation principale">
     <a href="#media">Le média</a>
+    <a href="#thematiques">Thématiques</a>
     <a href="#equipe">L’équipe</a>
     <a href="#episodes">Épisodes</a>
     <a href="#articles">Articles</a>
@@ -37,6 +57,7 @@
 <div class="menu" id="menu" hidden>
   <nav class="menu-liens" aria-label="Menu">
     <a href="#media">Le média</a>
+    <a href="#thematiques">Thématiques</a>
     <a href="#equipe">L’équipe</a>
     <a href="#episodes">Épisodes</a>
     <a href="#articles">Articles</a>
@@ -53,9 +74,9 @@
       <h1 id="titre" class="hero-repli">DRIVE</h1>
     </div>
     <div class="hero-bas">
-      <p class="accroche" data-revele>La finance<br>de marché,<br>en voiture.</p>
+      <p class="accroche" data-revele>Les experts,<br>en voiture.</p>
       <div class="hero-droite" data-revele>
-        <p class="hero-texte">Des interviews avec celles et ceux qui font les marchés. Un conducteur, un intervieweur, un invité à l’arrière, et une heure de route.</p>
+        <p class="hero-texte">Des interviews d’experts, de la salle de marché à la tech, de l’entreprise à la politique. Un conducteur, un intervieweur, un invité à l’arrière, et une heure de route.</p>
         <div class="actions">
           <a class="bouton bouton-marine" href="#voiture">Monter à bord</a>
           <a class="bouton bouton-ligne" href="#contact">Proposer une interview</a>
@@ -72,9 +93,10 @@
       </picture>
     </div>
     <div class="bandeau-contenu">
-      <h2 id="titre-media" data-revele>Les marchés,<br>sans filtre.</h2>
+      <h2 id="titre-media" data-revele>Le savoir,<br>sans filtre.</h2>
       <div class="bandeau-texte" data-revele>
-        <p>DRIVE est un média vidéo tourné en voiture. À chaque épisode, un professionnel de la finance de marché monte à l’arrière et raconte son métier : son parcours, ses journées, ses décisions.</p>
+        <p>DRIVE est un média vidéo tourné en voiture. À chaque épisode, un expert monte à l’arrière et raconte ce qu’il connaît le mieux : son métier, son parcours, ses décisions.</p>
+        <p>Nous sommes deux étudiants en finance de marché. Les marchés sont notre point de départ et restent le cœur de DRIVE, mais la place de l’invité est ouverte à tous ceux qui savent de quoi ils parlent : tech, entreprise, économie, politique.</p>
         <p>Pas de plateau, pas de slides. Une conversation filmée sous trois angles, le temps d’un trajet.</p>
       </div>
     </div>
@@ -116,10 +138,18 @@
             <img src="assets/photos/trader-900.jpg" alt="Un trader devant ses écrans de cotation" loading="lazy" decoding="async" width="900" height="1125">
           </picture>
         </div>
-        <div class="role-texte"><h3>L’invité.</h3><p>Trader, structureur, sales, gérant, figure publique. Assis à l’arrière.</p></div>
+        <div class="role-texte"><h3>L’invité.</h3><p>Trader, fondatrice, chercheur, élue, sportif. Toujours à l’arrière.</p></div>
        </div>
       </article>
     </div>
+  </section>
+
+  <section id="thematiques" class="bloc sombre thematiques" aria-labelledby="titre-thematiques">
+    <div class="bloc-tete">
+      <h2 id="titre-thematiques" data-revele>Thématiques</h2>
+      <p class="bloc-chapo" data-revele>La finance de marché d’abord : c’est notre formation et notre terrain. Puis tous ceux qui ont un savoir à partager.</p>
+    </div>
+    <div id="univers" class="univers"></div>
   </section>
 
   <!-- La voiture : une longue zone de défilement, la scène 3D reste fixe pendant qu'on descend -->
@@ -162,8 +192,8 @@
       <article class="fiche fiche-invite" data-de=".75" data-a="1.01" data-siege="invite">
         <span class="fiche-place">Derrière le passager</span>
         <h3 class="fiche-nom">Votre place.</h3>
-        <p class="fiche-bio">Trader, structureur, sales, gérant ou figure publique : la place de l’invité vous attend. Et si vous voulez accompagner DRIVE, parlons partenariat.</p>
-        <a class="bouton bouton-marine" href="#contact">Prendre place</a>
+        <p class="fiche-bio">Expert des marchés, de la tech, de l’entreprise ou de la vie publique : la place de l’invité vous attend. Et si vous voulez accompagner DRIVE, parlons partenariat.</p>
+        <a class="bouton bouton-marine" href="#contact" data-objet="Être invité">Prendre place</a>
       </article>
 
       <div class="jauge" aria-hidden="true"><span></span></div>
@@ -175,11 +205,17 @@
       <h2 id="titre-episodes" data-revele>Épisodes</h2>
       <a class="lien-fleche" data-lien="youtube" href="#">Tous les épisodes sur YouTube</a>
     </div>
+    <div class="filtres" data-filtres="episodes" role="group" aria-label="Filtrer les épisodes par thématique" hidden></div>
     <div id="liste-episodes" class="episodes"></div>
+    <div id="invites" class="invites" hidden>
+      <h3 class="invites-titre">Ils sont montés à l’arrière.</h3>
+      <div id="liste-invites" class="invites-liste"></div>
+    </div>
   </section>
 
   <section id="articles" class="bloc" aria-labelledby="titre-articles">
     <div class="bloc-tete"><h2 id="titre-articles" data-revele>Articles</h2></div>
+    <div class="filtres" data-filtres="articles" role="group" aria-label="Filtrer les articles par thématique" hidden></div>
     <div id="liste-articles" class="articles"></div>
   </section>
 
@@ -213,21 +249,9 @@
       </figure>
       <div class="ressources-texte">
         <h3>Le lexique</h3>
-        <p class="ressources-intro">Les mots qui reviennent dans nos épisodes, expliqués simplement.</p>
-        <dl class="lexique">
-          <dt>Front office</dt><dd>Les équipes au contact des clients et du marché : sales, traders, structureurs.</dd>
-          <dt>Sales</dt><dd>Gère la relation avec les clients institutionnels (fonds, assureurs, entreprises) et leur propose des idées et des produits.</dd>
-          <dt>Trader</dt><dd>Cote des prix, prend et couvre des positions, et répond du résultat de son book.</dd>
-          <dt>Structureur</dt><dd>Conçoit des produits sur mesure en assemblant obligations et dérivés pour répondre au besoin d’un client.</dd>
-          <dt>Quant</dt><dd>Construit les modèles de valorisation et les outils de gestion du risque.</dd>
-          <dt>Dérivé</dt><dd>Contrat dont la valeur dépend d’un actif sous-jacent : action, taux, devise, matière première.</dd>
-          <dt>Option</dt><dd>Le droit, sans obligation, d’acheter (call) ou de vendre (put) un actif à un prix fixé à l’avance.</dd>
-          <dt>Delta</dt><dd>De combien bouge le prix d’une option quand le sous-jacent bouge d’une unité.</dd>
-          <dt>Volatilité implicite</dt><dd>L’amplitude de mouvement que le marché anticipe, lue dans le prix des options.</dd>
-          <dt>Autocall</dt><dd>Produit structuré remboursé par anticipation si le sous-jacent dépasse un seuil à une date d’observation. Très répandu en France.</dd>
-          <dt>Market making</dt><dd>Coter en permanence un prix d’achat et un prix de vente, et gagner l’écart entre les deux.</dd>
-          <dt>P&amp;L</dt><dd>Profit and loss : le résultat, gain ou perte, d’une position ou d’un desk.</dd>
-        </dl>
+        <p class="ressources-intro">Les mots qui reviennent dans nos épisodes, expliqués simplement. Un lexique par univers, la finance d’abord.</p>
+        <div class="filtres lexique-onglets" role="group" aria-label="Choisir le lexique d’une thématique" hidden></div>
+        <dl class="lexique" id="lexique"></dl>
       </div>
     </div>
   </section>
@@ -241,8 +265,8 @@
     </div>
     <div class="contact-grille">
       <div class="contact-gauche">
-        <h2 id="titre-contact" class="contact-titre" data-revele>Vous travaillez sur les marchés&nbsp;?<br>Montez à l’arrière.</h2>
-        <p class="contact-texte" data-revele>Pour une interview, un partenariat ou une simple question, écrivez-nous. On vous répond rapidement.</p>
+        <h2 id="titre-contact" class="contact-titre" data-revele>Expert dans votre domaine&nbsp;?<br>Montez à l’arrière.</h2>
+        <p class="contact-texte" data-revele>Pour être invité, nous recommander quelqu’un, proposer un partenariat ou poser une simple question : écrivez-nous. On vous répond rapidement.</p>
         <div class="contact-mail" data-revele>
           <span class="contact-mail-titre">Notre adresse</span>
           <a class="contact-mail-lien" data-lien="email" data-sujet="Contact DRIVE" data-texte href="#"></a>
@@ -253,14 +277,21 @@
         <fieldset class="choix">
           <legend>Vous souhaitez</legend>
           <label><input type="radio" name="objet" value="Être invité" checked><span>Être invité</span></label>
+          <label><input type="radio" name="objet" value="Proposer un invité"><span>Proposer un invité</span></label>
           <label><input type="radio" name="objet" value="Partenariat"><span>Un partenariat</span></label>
+          <label><input type="radio" name="objet" value="Presse"><span>Presse</span></label>
           <label><input type="radio" name="objet" value="Autre"><span>Autre</span></label>
         </fieldset>
         <div class="champs-duo">
           <label class="champ"><span>Prénom et nom</span><input name="nom" autocomplete="name" required></label>
           <label class="champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
         </div>
-        <label class="champ"><span>Entreprise et fonction</span><input name="fonction" autocomplete="organization-title" placeholder="Ex. trader options, banque X"></label>
+        <div class="champs-duo">
+          <label class="champ"><span data-libelle="fonction">Entreprise et fonction</span><input name="fonction" autocomplete="organization-title" placeholder="Ex. trader, fondatrice, chercheur"></label>
+          <label class="champ"><span data-libelle="domaine">Votre domaine</span>
+            <select name="domaine" id="champ-domaine"><option value="">Choisir</option></select>
+          </label>
+        </div>
         <label class="champ"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
         <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="bouton bouton-blanc" type="submit">Envoyer</button>
@@ -276,8 +307,25 @@
     <nav class="pied-liens" id="pied-liens" aria-label="Réseaux et contact"></nav>
   </div>
   <a class="pied-mail" data-lien="email" data-texte href="#"></a>
-  <span class="pied-mention">Média indépendant animé par des étudiants d’ESCP Business School. Photos : Unsplash. © <span id="annee"></span> DRIVE</span>
+  <div class="pied-mention">
+    <span>Média indépendant animé par deux étudiants en finance de marché d’ESCP Business School. Photos : Unsplash. © <span id="annee"></span> DRIVE</span>
+    <a href="mentions-legales.html">Mentions légales</a>
+  </div>
 </footer>
+
+<dialog class="lecteur" id="lecteur" aria-labelledby="lecteur-titre">
+  <div class="lecteur-boite">
+    <button class="lecteur-fermer" type="button" aria-label="Fermer la vidéo"><span></span><span></span></button>
+    <div class="lecteur-video"></div>
+    <div class="lecteur-infos">
+      <div>
+        <p class="lecteur-titre" id="lecteur-titre"></p>
+        <p class="lecteur-invite"></p>
+      </div>
+      <a class="lien-fleche lecteur-lien" href="#" target="_blank" rel="noopener">Voir sur YouTube</a>
+    </div>
+  </div>
+</dialog>
 
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="contenu.js"></script>

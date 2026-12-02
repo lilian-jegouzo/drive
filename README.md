@@ -8,7 +8,10 @@ Site statique (HTML, CSS, JavaScript), sans outil à installer, hébergé gratui
 
 Tout le contenu courant est dans **`contenu.js`** :
 
-- ajouter un épisode (il suffit de l'identifiant de la vidéo YouTube, la miniature vient toute seule) ;
+- changer l'accroche du haut de page (`accroche`) ;
+- gérer les thématiques (`themes`) : le premier univers est mis en avant (aujourd'hui la finance de marché), chacun peut avoir une photo ;
+- ajouter un épisode (il suffit de l'identifiant de la vidéo YouTube et de sa thématique ; la miniature, le lecteur intégré, les filtres et la rubrique « Invités » se mettent à jour tout seuls) ;
+- compléter les lexiques de la section Ressources (`lexique`, un par thématique) ;
 - ajouter un article ;
 - renseigner les liens YouTube, TikTok, Instagram, LinkedIn et l'adresse de contact (un lien vide est masqué) ;
 - modifier les biographies de l'équipe ;
@@ -24,9 +27,11 @@ Depuis le navigateur : ouvrir `contenu.js` sur GitHub, cliquer sur le crayon, mo
 
 ## Fichiers
 
-- `index.html` : la page d'accueil (le média, le format, la voiture, épisodes, articles, réseaux, ressources, contact)
+- `index.html` : la page d'accueil (le média, le format, les thématiques, la voiture, épisodes, articles, réseaux, ressources, contact)
+- `mentions-legales.html`, `404.html` : mentions légales et page introuvable
+- `sitemap.xml`, `robots.txt`, `site.webmanifest` : référencement et icônes
 - `style.css` : l'apparence (blanc et bleu nuit, police Archivo)
-- `site.js` : affiche le contenu de `contenu.js`, le menu, les animations au défilement et le formulaire de contact
+- `site.js` : affiche le contenu de `contenu.js` (thématiques, épisodes et filtres, lecteur vidéo, invités, lexiques), le menu, les animations au défilement et le formulaire de contact
 - `hero3d.js` : le mot DRIVE en 3D (Three.js, police Archivo Expanded Black, penché à 12,4°)
 - `voiture.js` : la voiture 3D pilotée par le défilement (chargée quand on s'en approche)
 - `reseaux3d.js` : les logos des réseaux en chrome 3D
