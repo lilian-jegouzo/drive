@@ -14,8 +14,8 @@ window.DRIVE = {
   matiere: 'chrome',
 
   /* ACCROCHE du haut de page. Le signe | marque un retour à la ligne.
-     Autres pistes : 'Un trajet.|Un expert.|Sans filtre.'  ·  'Ceux qui savent,|à l’arrière.' */
-  accroche: 'Les experts,|en voiture.',
+     Autres pistes : 'Un parcours,|un trajet.'  ·  'Montez,|on vous écoute.' */
+  accroche: 'Des parcours,|le temps d’un trajet.',
 
   /* Liens des réseaux. Laisser '' tant que le compte n'existe pas : le lien est alors masqué. */
   liens: {
@@ -26,20 +26,18 @@ window.DRIVE = {
     email:     'drivemedia.contact@gmail.com'
   },
 
-  /* THÉMATIQUES : les univers de DRIVE, dans l'ordre d'affichage. Le premier est mis en avant.
+  /* THÉMATIQUES : les univers de DRIVE, dans l'ordre d'affichage, tous présentés de la même façon.
      id     = un mot court sans accent (sert aux filtres et aux adresses, ex. #episodes?theme=tech)
      photo  = une photo du dossier assets/photos, sans la taille ni l'extension (facultatif) */
   themes: [
-    { id: 'finance',    nom: 'Finance & marchés', photo: 'assets/photos/bougies',
-      phrase: 'Traders, structureurs, sales et gérants expliquent comment on travaille vraiment sur les marchés.' },
+    { id: 'finance',    nom: 'Finance',           photo: 'assets/photos/marches',
+      phrase: 'Des gens de la banque, des marchés ou de l’investissement racontent leur quotidien.' },
     { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/ordinateur',
       phrase: 'Des gens qui fabriquent des logiciels, des puces ou des modèles d’IA, et ceux qui les financent.' },
     { id: 'entreprendre', nom: 'Entreprendre',    photo: 'assets/photos/equipe',
       phrase: 'Des fondateurs racontent comment ils ont lancé leur entreprise, et ce qui a coincé.' },
     { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/billets',
       phrase: 'Ce que les taux et l’inflation changent pour les entreprises et pour notre épargne.' },
-    { id: 'politique',  nom: 'Politique',         photo: 'assets/photos/hemicycle',
-      phrase: 'Des élus et ceux qui les conseillent expliquent comment une décision se prend.' },
     { id: 'societe',    nom: 'Société',           photo: 'assets/photos/foule',
       phrase: 'Des sportifs, des artistes ou des journalistes qui racontent leur parcours.' }
   ],
@@ -123,29 +121,25 @@ window.DRIVE = {
       ['Politique monétaire', 'Les décisions de la banque centrale sur les taux et la quantité de monnaie, pour tenir l’inflation.'],
       ['Récession', 'Un recul de l’activité. On parle souvent de récession après deux trimestres de baisse du PIB d’affilée.'],
       ['Dette publique', 'Ce que doivent l’État, les collectivités et la Sécurité sociale, souvent exprimé en pourcentage du PIB.']
-    ],
-    politique: [
-      ['Loi de finances', 'Le texte qui fixe chaque année les recettes et les dépenses de l’État : le budget.'],
-      ['49.3', 'Article de la Constitution qui permet au gouvernement de faire adopter un texte sans vote, sauf si une motion de censure est votée.'],
-      ['Motion de censure', 'Le vote par lequel l’Assemblée nationale peut renverser le gouvernement, à la majorité absolue des députés.'],
-      ['Commission européenne', 'L’exécutif de l’Union européenne : elle propose les lois européennes et veille à leur application.'],
-      ['Régulateur', 'Une autorité indépendante qui encadre un secteur. Pour les marchés financiers en France, c’est l’AMF.'],
-      ['Lobbying', 'Les actions d’entreprises, de syndicats ou d’associations pour peser sur les décisions publiques.']
     ]
   },
 
-  /* L'ÉQUIPE */
+  /* L'ÉQUIPE (section « Qui sommes-nous » et fiches de la voiture)
+     photo    = une photo du dossier assets/photos, sans la taille ni l'extension
+     linkedin = l'adresse complète du profil (le bouton reste masqué tant qu'elle est vide) */
   equipe: [
     {
       nom: 'Lilian Jégouzo',
       role: 'Co-fondateur · au volant',
-      bio: 'Étudiant en finance de marché à ESCP Business School. Se destine à la structuration.',
+      bio: 'En master à ESCP Business School, spécialisé en finance de marché. Il se destine à la structuration.',
+      photo: 'assets/photos/lilian',
       linkedin: ''
     },
     {
       nom: 'Raphaël Chouraqui',
       role: 'Co-fondateur · à l’interview',
-      bio: 'Étudiant en finance de marché à ESCP Business School. Se destine au trading.',
+      bio: 'Étudiant à ESCP Business School, en finance de marché. Il se destine au trading.',
+      photo: 'assets/photos/raphael',
       linkedin: ''
     }
   ]

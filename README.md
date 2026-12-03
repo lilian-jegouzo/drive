@@ -9,12 +9,12 @@ Site statique (HTML, CSS, JavaScript), sans outil à installer, hébergé gratui
 Tout le contenu courant est dans **`contenu.js`** :
 
 - changer l'accroche du haut de page (`accroche`) ;
-- gérer les thématiques (`themes`) : le premier univers est mis en avant (aujourd'hui la finance de marché), chacun peut avoir une photo ;
+- gérer les thématiques (`themes`) : toutes présentées de la même façon, dans l'ordre de la liste, chacune avec sa photo ;
 - ajouter un épisode (il suffit de l'identifiant de la vidéo YouTube et de sa thématique ; la miniature, le lecteur intégré, les filtres et la rubrique « Invités » se mettent à jour tout seuls) ;
 - compléter les lexiques de la section Ressources (`lexique`, un par thématique) ;
 - ajouter un article ;
 - renseigner les liens YouTube, TikTok, Instagram, LinkedIn et l'adresse de contact (un lien vide est masqué) ;
-- modifier les biographies de l'équipe ;
+- présenter l'équipe (`equipe`) : rôle, bio, photo et lien LinkedIn de chacun (le lien n'apparaît que s'il est rempli) ;
 - choisir le logo (`vitesse` ou `droit`) et la matière du DRIVE 3D (`chrome` ou `bicolore`).
 
 Depuis le navigateur : ouvrir `contenu.js` sur GitHub, cliquer sur le crayon, modifier, puis « Commit changes ».

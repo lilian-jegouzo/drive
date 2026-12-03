@@ -17,7 +17,7 @@
     return '<picture><source type="image/webp" srcset="'+src+'" sizes="'+sizes+'"><img'+(cls?' class="'+cls+'"':'')+' src="'+nom+'-'+tailles[1]+'.jpg" alt="'+esc(alt||'')+'" loading="lazy" decoding="async"></picture>';
   };
   // tailles disponibles selon la photo (paysage : 960/1600/2400, sinon 600/900/1300)
-  var TAILLES = {'assets/photos/bougies':[960,1600,2400],'assets/photos/voiture-nuit':[960,1600,2400],'assets/photos/terre-nuit':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
+  var TAILLES = {'assets/photos/voiture-nuit':[960,1600,2400],'assets/photos/terre-nuit':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
   var tailles = function(nom){ return TAILLES[nom] || [600,900,1300]; };
 
   if(D.logo !== 'droit') document.body.classList.add('logo-vitesse');
@@ -70,26 +70,18 @@
     });
   });
 
-  /* ---------- Thématiques : la finance en grand, puis les autres univers en lignes ---------- */
+  /* ---------- Thématiques : tous les univers en lignes, présentés de la même façon ---------- */
   var univers = $('#univers');
   if(univers && themes.length){
-    var une = themes[0], autres = themes.slice(1);
     var lien = function(t){ return '#episodes?theme=' + encodeURIComponent(t.id); };
-    univers.innerHTML =
-      '<div class="univers-une-cadre" data-revele><a class="univers-une carte-3d" href="'+lien(une)+'">'+
-        (une.photo ? '<span class="univers-une-image">'+photo(une.photo, tailles(une.photo), '(max-width:820px) 100vw, 92vw', '')+'</span>' : '')+
-        '<span class="univers-une-texte"><span class="univers-surtitre">Notre premier sujet</span>'+
-        '<span class="univers-une-nom">'+esc(une.nom).replace(/ &amp; /g, '&nbsp;&amp; ')+'</span>'+
-        '<span class="univers-une-phrase">'+esc(une.phrase)+'</span>'+
-        '<span class="univers-une-lien">Voir les épisodes</span></span></a></div>'+
-      // Sur écran tactile, pas de survol : chaque ligne montre sa photo en petit
-      (autres.length ? '<ul class="univers-liste'+(survolFin ? '' : ' vignettes')+'">'+autres.map(function(t, i){
+    // Sur écran tactile, pas de survol : chaque ligne montre sa photo en petit
+    univers.innerHTML = '<ul class="univers-liste'+(survolFin ? '' : ' vignettes')+'">'+themes.map(function(t, i){
         return '<li data-revele style="--i:'+(i%3)+'"><a class="univers-ligne" href="'+lien(t)+'"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
           '<span class="univers-nom">'+esc(t.nom)+'</span>'+
           (!survolFin ? '<span class="univers-vignette">'+(t.photo ? photo(t.photo, tailles(t.photo), '96px', '') : '')+'</span>' : '')+
           '<span class="univers-phrase">'+esc(t.phrase)+'</span>'+
           '<span class="univers-fleche" aria-hidden="true">→</span></a></li>';
-      }).join('')+'</ul>' : '');
+      }).join('')+'</ul>';
 
     // Au survol d'une ligne, sa photo suit la souris (ordinateur seulement)
     if(survolFin && !calme && $$('.univers-ligne[data-photo]').length){
@@ -157,10 +149,10 @@
   };
   if(boite){
     if(!eps.length){
-      var aVenir = themes.slice(1).map(function(t){ return '<li>'+esc(t.nom)+'</li>'; }).join('');
+      var aVenir = themes.map(function(t){ return '<li>'+esc(t.nom)+'</li>'; }).join('');
       boite.innerHTML = '<div class="bientot" data-revele><div class="bientot-texte"><div class="bientot-titre">Premier épisode<br><span class="or">en route.</span></div>'+
-        '<p>On prépare les premiers tournages, en commençant par la finance de marché. Abonnez-vous pour voir le premier épisode à sa sortie.</p>'+
-        (aVenir ? '<div class="bientot-programme"><span>Ensuite au programme</span><ul>'+aVenir+'</ul></div>' : '')+
+        '<p>On prépare les premiers tournages. Abonnez-vous pour voir le premier épisode à sa sortie.</p>'+
+        (aVenir ? '<div class="bientot-programme"><span>Au programme</span><ul>'+aVenir+'</ul></div>' : '')+
         (L.youtube ? '<a class="bouton bouton-or" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-or" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>')+
         '</div><div class="bientot-image">'+photo('assets/photos/route',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra fixée sur le pare-brise, sur la route au coucher du soleil')+'</div></div>';
     } else {
@@ -249,10 +241,12 @@
   addEventListener('hashchange', suivreAdresse);
   if(/\?theme=/.test(location.hash)) addEventListener('load', suivreAdresse);
 
-  /* ---------- L'équipe, sur les fiches de la voiture ---------- */
+  /* ---------- L'équipe : section « Qui sommes-nous » et fiches de la voiture ---------- */
   $$('[data-equipe]').forEach(function(el){
-    var m = (D.equipe || [])[+el.dataset.equipe];
-    if (m && m[el.dataset.champ]) el.textContent = m[el.dataset.champ];
+    var m = (D.equipe || [])[+el.dataset.equipe], v = m && m[el.dataset.champ];
+    if (!v) return;
+    if (el.dataset.champ === 'linkedin'){ if(v.indexOf('https://www.linkedin.com/') === 0 || v.indexOf('https://linkedin.com/') === 0){ el.href = v; el.hidden = false; } }
+    else el.textContent = v;
   });
 
   /* ---------- Données structurées : réseaux et épisodes, pour les moteurs de recherche ---------- */
@@ -294,7 +288,7 @@
   // Lien actif dans la navigation
   var liensNav = $$('.nav a');
   if('IntersectionObserver' in window && liensNav.length){
-    var cibles = liensNav.map(function(a){ return document.querySelector(a.getAttribute('href') === '#equipe' ? '#voiture' : a.getAttribute('href')); });
+    var cibles = liensNav.map(function(a){ return document.querySelector(a.getAttribute('href')); });
     var io = new IntersectionObserver(function(){
       var mi = innerHeight * .4, actif = -1;
       cibles.forEach(function(c, i){ if(!c) return; var r = c.getBoundingClientRect(); if(r.top <= mi && r.bottom > mi) actif = i; });
@@ -334,7 +328,7 @@
   /* ---------- Cartes photo : inclinaison 3D qui suit la souris, reflet lumineux ---------- */
   if(survolFin && !calme){
     $$('.carte-3d').forEach(function(c){
-      var fort = c.classList.contains('univers-une') ? .3 : 1; // la grande carte s'incline moins
+      var fort = 1;
       c.addEventListener('pointermove', function(e){
         var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         c.style.transition = 'transform .15s ease-out, box-shadow .6s';

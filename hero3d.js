@@ -1,5 +1,5 @@
 /* DRIVE · le mot DRIVE en 3D, chrome bleu nuit sur fond blanc, posé sur un sol brillant (avec son reflet).
-   Le chrome ne reflète que du bleu nuit, du blanc et un fil de lumière jaune or : aucun noir.
+   Le chrome ne reflète que du bleu nuit et du blanc : ni noir ni or.
    Entrée : les lettres se dressent l'une après l'autre. Ensuite le mot se tourne vers la souris
    (la lumière la suit aussi), se laisse tourner au glisser avec de l'inertie, et bascule quand on fait défiler la page. */
 import * as THREE from 'three';
@@ -25,15 +25,15 @@ async function demarrer(){
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#ffffff');
   // Studio de reflets : fond bleu nuit (les zones sombres du chrome sont bleues, jamais noires),
-  // boîtes à lumière blanches et un fil lumineux jaune or, la couleur d'accent du site.
+  // boîtes à lumière blanches et quelques panneaux bleu nuit plus profonds.
   const env = new THREE.Scene(); env.background = new THREE.Color('#0F2554');
-  const OR = new THREE.Color('#F5B83D');
+  const NUIT = new THREE.Color('#0A1A3F');
   const lm = (k, c) => new THREE.MeshBasicMaterial({color:(c || new THREE.Color(1,1,1)).clone().multiplyScalar(k), side:THREE.DoubleSide});
   const panneau = (w,h,k,pos,c) => {const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lm(k,c));m.position.set(...pos);m.lookAt(0,0,0);env.add(m);};
   panneau(8,3,3.2,[0,6,0]);panneau(14,2.4,1.7,[0,2.7,6]);panneau(.6,7,5,[-5,1,1.5]);panneau(.6,7,5,[5,1,1.5]);
   panneau(10,.35,6,[0,1.4,6]);panneau(10,.2,4,[0,-.4,6]);panneau(4,4,1.4,[-3,2,-5]);panneau(12,2,.6,[0,-3,0],new THREE.Color('#183A7A'));
-  panneau(10,.16,5,[0,.6,6],OR); // fil lumineux jaune or : une ligne nette qui court sur les faces
-  panneau(.35,6,3,[-4,1,-3],OR); // et un reflet or sur les flancs
+  panneau(10,.5,1,[0,.6,6],NUIT); // une bande bleu nuit qui court sur les faces
+  panneau(.8,6,1,[-4,1,-3],NUIT); // et sur les flancs
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, .015).texture;
 
