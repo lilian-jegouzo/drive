@@ -22,7 +22,7 @@ window.DRIVE = {
     youtube:   'https://www.youtube.com/@DriveLeMedia',
     tiktok:    'https://www.tiktok.com/@drivelemedia',
     instagram: 'https://www.instagram.com/drivelemedia/',
-    linkedin:  'https://www.linkedin.com/in/drive-media-450681454/',
+    linkedin:  'https://www.linkedin.com/in/drivelemedia/',
     email:     'drivemedia.contact@gmail.com'
   },
 
