@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ressources · DRIVE</title>
+<meta name="description" content="Les articles de DRIVE et un lexique par thématique : finance, tech, entreprendre, économie et société. Une définition courte pour chaque mot technique des épisodes.">
+<link rel="canonical" href="https://drivelemedia.fr/ressources.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DRIVE">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://drivelemedia.fr/ressources.html">
+<meta property="og:title" content="Ressources · DRIVE">
+<meta property="og:description" content="Des articles et un lexique pour comprendre les mots qu’on entend dans les épisodes.">
+<meta property="og:image" content="https://drivelemedia.fr/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icones/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-accueil="./">
+<!-- debut:barre -->
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="barre">
+  <a class="marque" href="./" aria-label="DRIVE, accueil">
+    <img class="marque-d" src="assets/logos/d-2d.svg" alt="DRIVE" width="53" height="40">
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="./#media">Le média</a>
+    <a href="./#equipe">L’équipe</a>
+    <a href="./#thematiques">Thématiques</a>
+    <a href="episodes.html">Épisodes</a>
+    <a href="ressources.html" aria-current="page">Ressources</a>
+    <a href="reseaux.html">Réseaux</a>
+  </nav>
+  <a class="bouton bouton-or petit barre-contact" href="./#contact">Contact</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav class="menu-liens" aria-label="Menu">
+    <a href="./#media">Le média</a>
+    <a href="./#equipe">L’équipe</a>
+    <a href="./#thematiques">Thématiques</a>
+    <a href="episodes.html">Épisodes</a>
+    <a href="ressources.html" aria-current="page">Ressources</a>
+    <a href="reseaux.html">Réseaux</a>
+    <a href="./#contact">Contact</a>
+  </nav>
+  <a class="menu-mail" data-lien="email" data-texte href="#"></a>
+</div>
+<!-- fin:barre -->
+
+<main id="contenu">
+  <section class="page-tete" aria-labelledby="titre">
+    <div class="page-tete-texte">
+      <h1 id="titre" class="page-titre" data-revele>Ressources</h1>
+      <p class="page-chapo" data-revele style="--i:1">Des articles pour mieux connaître les métiers qu’on croise dans DRIVE, et un lexique pour les mots techniques des épisodes.</p>
+      <div class="actions" data-revele style="--i:2">
+        <a class="bouton bouton-marine" href="#articles">Les articles</a>
+        <a class="bouton bouton-ligne" href="#lexique">Le lexique</a>
+      </div>
+    </div>
+    <div class="page-3d" data-objet3d="fiches" aria-hidden="true">
+      <img class="page-3d-affiche" src="assets/photos/objet-fiches.webp" alt="" width="900" height="900" decoding="async">
+    </div>
+  </section>
+
+  <section id="articles" class="bloc" aria-labelledby="titre-articles">
+    <div class="bloc-tete"><h2 id="titre-articles" data-revele>Articles</h2></div>
+    <div class="filtres" data-filtres="articles" role="group" aria-label="Filtrer les articles par thématique" hidden></div>
+    <div id="liste-articles" class="articles"></div>
+  </section>
+
+  <section id="lexique" class="bloc" aria-labelledby="titre-lexique">
+    <div class="bloc-tete">
+      <h2 id="titre-lexique" data-revele>Lexique</h2>
+      <p class="bloc-chapo" data-revele>Les mots techniques qu’on entend dans les épisodes, avec une définition courte.</p>
+    </div>
+    <div class="ressources">
+      <figure class="ressources-photo" data-revele>
+        <picture>
+          <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:900px) 100vw, 40vw">
+          <img src="assets/photos/gratte-ciel-900.jpg" alt="Des tours de bureaux vues d’en bas" loading="lazy" decoding="async" width="900" height="1200">
+        </picture>
+      </figure>
+      <div class="ressources-texte">
+        <label class="recherche">
+          <span class="cache">Chercher un mot dans le lexique</span>
+          <input type="search" id="recherche-lexique" placeholder="Chercher un mot" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="filtres lexique-onglets" role="group" aria-label="Choisir le lexique d’une thématique" hidden></div>
+        <dl class="lexique" id="liste-lexique"></dl>
+        <p class="lexique-vide" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel sombre" aria-labelledby="titre-appel">
+    <div class="fond parallaxe" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="assets/photos/arriere-960.webp 960w, assets/photos/arriere-1600.webp 1600w, assets/photos/arriere-2400.webp 2400w" sizes="100vw">
+        <img src="assets/photos/arriere-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1015">
+      </picture>
+    </div>
+    <div class="appel-contenu">
+      <div class="appel-gauche">
+        <h2 id="titre-appel" class="appel-titre" data-revele>Il vous manque<br><span class="or">un mot&nbsp;?</span></h2>
+      </div>
+      <div class="appel-droite" data-revele style="--i:1">
+        <p>Un terme entendu dans un épisode et absent du lexique, ou un sujet d’article qui vous intéresse&nbsp;? Dites-le-nous.</p>
+        <div class="actions">
+          <a class="bouton bouton-or" href="./#contact" data-objet="Autre">Nous écrire</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- debut:pied -->
+<footer class="pied">
+  <div class="pied-haut">
+    <a class="pied-mot" href="./" aria-label="DRIVE, accueil">DRIVE</a>
+    <div class="pied-colonnes">
+      <nav class="pied-col" aria-label="Pages du site">
+        <span class="pied-titre">Le site</span>
+        <a href="./#media">Le média</a>
+        <a href="./#equipe">L’équipe</a>
+        <a href="./#thematiques">Thématiques</a>
+        <a href="episodes.html">Épisodes</a>
+        <a href="ressources.html" aria-current="page">Ressources</a>
+        <a href="reseaux.html">Réseaux</a>
+        <a href="./#contact">Contact</a>
+      </nav>
+      <nav class="pied-col" id="pied-liens" aria-label="Nos réseaux">
+        <span class="pied-titre">Nous suivre</span>
+      </nav>
+    </div>
+  </div>
+  <a class="pied-mail" data-lien="email" data-texte href="#"></a>
+  <div class="pied-mention">
+    <span>Média indépendant animé par deux étudiants d’ESCP Business School. Photos&nbsp;: Unsplash. © <span id="annee">2026</span> DRIVE</span>
+    <a href="mentions-legales.html">Mentions légales</a>
+  </div>
+</footer>
+<!-- fin:pied -->
+
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+<script src="contenu.js"></script>
+<script src="site.js"></script>
+<script type="module" src="page3d.js"></script>
+</body>
+</html>

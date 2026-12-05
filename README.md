@@ -11,7 +11,8 @@ Tout le contenu courant est dans **`contenu.js`** :
 - changer l'accroche du haut de page (`accroche`) ;
 - gérer les thématiques (`themes`) : toutes présentées de la même façon, dans l'ordre de la liste, chacune avec sa photo ;
 - ajouter un épisode (il suffit de l'identifiant de la vidéo YouTube et de sa thématique ; la miniature, le lecteur intégré, les filtres et la rubrique « Invités » se mettent à jour tout seuls) ;
-- compléter les lexiques de la section Ressources (`lexique`, un par thématique) ;
+- compléter les lexiques de la page Ressources (`lexique`, un par thématique, avec une recherche dans tous les lexiques) ;
+- ajouter les derniers extraits publiés sur les réseaux (`extraits`) : la section apparaît sur la page Réseaux dès qu'il y en a un ;
 - ajouter un article ;
 - renseigner les liens YouTube, TikTok, Instagram, LinkedIn et l'adresse de contact (un lien vide est masqué) ;
 - présenter l'équipe (`equipe`) : rôle, bio, photo et lien LinkedIn de chacun (le lien n'apparaît que s'il est rempli) ;
@@ -25,15 +26,24 @@ Depuis le navigateur : ouvrir `contenu.js` sur GitHub, cliquer sur le crayon, mo
 2. Remplacer le titre, la date et le texte.
 3. Ajouter une ligne dans la liste `articles` de `contenu.js`.
 
+## Menu et pied de page
+
+La barre du haut, le menu du téléphone et le pied de page sont les mêmes sur toutes les pages. Pour changer un lien, il faut le changer dans chaque page (repères `debut:barre` et `debut:pied`).
+
 ## Fichiers
 
-- `index.html` : la page d'accueil (le média, le format, les thématiques, la voiture, épisodes, articles, réseaux, ressources, contact)
+- `index.html` : la page d'accueil, à faire défiler (le média, le format, l'équipe, les thématiques, la voiture, les derniers épisodes, des liens vers Ressources et Réseaux, le contact)
+- `episodes.html` : tous les épisodes, avec les filtres par thématique et les invités
+- `ressources.html` : les articles et le lexique
+- `reseaux.html` : les comptes YouTube, TikTok, Instagram, LinkedIn, et les derniers extraits
+- `articles/` : une page par article
 - `mentions-legales.html`, `404.html` : mentions légales et page introuvable
 - `sitemap.xml`, `robots.txt`, `site.webmanifest` : référencement et icônes
 - `style.css` : l'apparence (blanc et bleu nuit, police Archivo)
 - `site.js` : affiche le contenu de `contenu.js` (thématiques, épisodes et filtres, lecteur vidéo, invités, lexiques), le menu, les animations au défilement et le formulaire de contact
 - `hero3d.js` : le mot DRIVE en 3D (Three.js, police Archivo Expanded Black, penché à 12,4°)
 - `voiture.js` : la voiture 3D pilotée par le défilement (chargée quand on s'en approche)
-- `reseaux3d.js` : les logos des réseaux en chrome 3D
+- `reseaux3d.js` : les logos des réseaux en 3D (laqués, couleurs d'origine)
+- `page3d.js` : l'objet 3D du haut des pages Épisodes (écran et bouton de lecture), Ressources (fiches) et Réseaux (logos) ; une image fixe (`assets/photos/objet-*.webp`) le remplace si la 3D ne démarre pas
 - `assets/photos/` : les photos (Unsplash, libres de droits), en WebP et JPEG à plusieurs tailles
 - `assets/` : logo, favicon, image de partage, glyphes 3D, modèle de la voiture, Three.js

@@ -36,6 +36,7 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<!-- debut:barre -->
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <header class="barre">
@@ -44,11 +45,11 @@
   </a>
   <nav class="nav" aria-label="Navigation principale">
     <a href="#media">Le média</a>
-    <a href="#thematiques">Thématiques</a>
     <a href="#equipe">L’équipe</a>
-    <a href="#episodes">Épisodes</a>
-    <a href="#articles">Articles</a>
-    <a href="#ressources">Ressources</a>
+    <a href="#thematiques">Thématiques</a>
+    <a href="episodes.html">Épisodes</a>
+    <a href="ressources.html">Ressources</a>
+    <a href="reseaux.html">Réseaux</a>
   </nav>
   <a class="bouton bouton-or petit barre-contact" href="#contact">Contact</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
@@ -57,15 +58,16 @@
 <div class="menu" id="menu" hidden>
   <nav class="menu-liens" aria-label="Menu">
     <a href="#media">Le média</a>
-    <a href="#thematiques">Thématiques</a>
     <a href="#equipe">L’équipe</a>
-    <a href="#episodes">Épisodes</a>
-    <a href="#articles">Articles</a>
-    <a href="#ressources">Ressources</a>
+    <a href="#thematiques">Thématiques</a>
+    <a href="episodes.html">Épisodes</a>
+    <a href="ressources.html">Ressources</a>
+    <a href="reseaux.html">Réseaux</a>
     <a href="#contact">Contact</a>
   </nav>
   <a class="menu-mail" data-lien="email" data-texte href="#"></a>
 </div>
+<!-- fin:barre -->
 
 <main id="contenu">
   <section class="hero" aria-labelledby="titre">
@@ -250,56 +252,40 @@
   <section id="episodes" class="bloc" aria-labelledby="titre-episodes">
     <div class="bloc-tete">
       <h2 id="titre-episodes" data-revele>Épisodes</h2>
-      <a class="lien-fleche" data-lien="youtube" href="#">Tous les épisodes sur YouTube</a>
+      <a class="lien-fleche" href="episodes.html">Tous les épisodes</a>
     </div>
-    <div class="filtres" data-filtres="episodes" role="group" aria-label="Filtrer les épisodes par thématique" hidden></div>
-    <div id="liste-episodes" class="episodes"></div>
-    <div id="invites" class="invites" hidden>
-      <h3 class="invites-titre">Ils sont montés à l’arrière.</h3>
-      <div id="liste-invites" class="invites-liste"></div>
-    </div>
+    <div id="liste-episodes" class="episodes" data-max="3"></div>
   </section>
 
-  <section id="articles" class="bloc" aria-labelledby="titre-articles">
-    <div class="bloc-tete"><h2 id="titre-articles" data-revele>Articles</h2></div>
-    <div class="filtres" data-filtres="articles" role="group" aria-label="Filtrer les articles par thématique" hidden></div>
-    <div id="liste-articles" class="articles"></div>
-  </section>
-
-  <section id="reseaux" class="bloc sombre reseaux-bloc" aria-labelledby="titre-reseaux">
-    <div class="fond parallaxe" aria-hidden="true">
-      <picture>
-        <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w, assets/photos/terre-nuit-2400.webp 2400w" sizes="100vw">
-        <img src="assets/photos/terre-nuit-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1065">
-      </picture>
-    </div>
-    <div class="bloc-tete">
-      <h2 id="titre-reseaux" data-revele>Réseaux</h2>
-      <p class="bloc-chapo" data-revele>Les épisodes complets sont sur YouTube. Les extraits passent sur TikTok, Instagram et LinkedIn.</p>
-    </div>
-    <div class="reseaux">
-      <a class="reseau" data-reseau="youtube"><img src="assets/logos/youtube-couleur.webp" alt="" width="435" height="320" loading="lazy"><span class="reseau-nom">YouTube</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="tiktok"><img src="assets/logos/tiktok-couleur.webp" alt="" width="310" height="320" loading="lazy"><span class="reseau-nom">TikTok</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="instagram"><img src="assets/logos/instagram-couleur.webp" alt="" width="310" height="320" loading="lazy"><span class="reseau-nom">Instagram</span><span class="reseau-etat">Bientôt</span></a>
-      <a class="reseau" data-reseau="linkedin"><img src="assets/logos/linkedin-couleur.webp" alt="" width="309" height="320" loading="lazy"><span class="reseau-nom">LinkedIn</span><span class="reseau-etat">Bientôt</span></a>
-    </div>
-  </section>
-
-  <section id="ressources" class="bloc" aria-labelledby="titre-ressources">
-    <div class="bloc-tete"><h2 id="titre-ressources" data-revele>Ressources</h2></div>
-    <div class="ressources">
-      <figure class="ressources-photo" data-revele>
-        <picture>
-          <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:900px) 100vw, 40vw">
-          <img src="assets/photos/gratte-ciel-900.jpg" alt="Des tours de bureaux vues d’en bas" loading="lazy" decoding="async" width="900" height="1200">
-        </picture>
-      </figure>
-      <div class="ressources-texte">
-        <h3>Le lexique</h3>
-        <p class="ressources-intro">Les mots techniques qu’on entend dans les épisodes, avec une définition courte. Il y a un lexique par thématique.</p>
-        <div class="filtres lexique-onglets" role="group" aria-label="Choisir le lexique d’une thématique" hidden></div>
-        <dl class="lexique" id="lexique"></dl>
-      </div>
+  <section class="bloc suite" aria-labelledby="titre-suite">
+    <h2 id="titre-suite" class="cache">Aller plus loin</h2>
+    <div class="suite-cartes">
+      <a class="suite-carte carte-3d" href="ressources.html" data-revele style="--i:0">
+        <span class="suite-fond" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:820px) 100vw, 50vw">
+            <img src="assets/photos/gratte-ciel-900.jpg" alt="" loading="lazy" decoding="async" width="900" height="1200">
+          </picture>
+        </span>
+        <span class="suite-texte">
+          <span class="suite-titre">Ressources</span>
+          <span class="suite-phrase">Des articles et un lexique pour comprendre les mots qu’on entend dans les épisodes.</span>
+        </span>
+        <span class="suite-fleche" aria-hidden="true"></span>
+      </a>
+      <a class="suite-carte carte-3d" href="reseaux.html" data-revele style="--i:1">
+        <span class="suite-fond" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w" sizes="(max-width:820px) 100vw, 50vw">
+            <img src="assets/photos/terre-nuit-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1065">
+          </picture>
+        </span>
+        <span class="suite-texte">
+          <span class="suite-titre">Réseaux</span>
+          <span class="suite-phrase">Les épisodes en entier sur YouTube, les extraits sur TikTok, Instagram et LinkedIn.</span>
+        </span>
+        <span class="suite-fleche" aria-hidden="true"></span>
+      </a>
     </div>
   </section>
 
@@ -348,17 +334,33 @@
   </section>
 </main>
 
+<!-- debut:pied -->
 <footer class="pied">
   <div class="pied-haut">
-    <span class="pied-mot">DRIVE</span>
-    <nav class="pied-liens" id="pied-liens" aria-label="Réseaux et contact"></nav>
+    <a class="pied-mot" href="./" aria-label="DRIVE, accueil">DRIVE</a>
+    <div class="pied-colonnes">
+      <nav class="pied-col" aria-label="Pages du site">
+        <span class="pied-titre">Le site</span>
+        <a href="#media">Le média</a>
+        <a href="#equipe">L’équipe</a>
+        <a href="#thematiques">Thématiques</a>
+        <a href="episodes.html">Épisodes</a>
+        <a href="ressources.html">Ressources</a>
+        <a href="reseaux.html">Réseaux</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <nav class="pied-col" id="pied-liens" aria-label="Nos réseaux">
+        <span class="pied-titre">Nous suivre</span>
+      </nav>
+    </div>
   </div>
   <a class="pied-mail" data-lien="email" data-texte href="#"></a>
   <div class="pied-mention">
-    <span>Média indépendant animé par deux étudiants d’ESCP Business School. Photos&nbsp;: Unsplash. © <span id="annee"></span> DRIVE</span>
+    <span>Média indépendant animé par deux étudiants d’ESCP Business School. Photos&nbsp;: Unsplash. © <span id="annee">2026</span> DRIVE</span>
     <a href="mentions-legales.html">Mentions légales</a>
   </div>
 </footer>
+<!-- fin:pied -->
 
 <dialog class="lecteur" id="lecteur" aria-labelledby="lecteur-titre">
   <div class="lecteur-boite">
@@ -378,6 +380,5 @@
 <script src="contenu.js"></script>
 <script src="site.js"></script>
 <script type="module" src="hero3d.js"></script>
-<script type="module" src="reseaux3d.js"></script>
 </body>
 </html>

@@ -91,7 +91,8 @@ window.DRIVE = {
     }
   ],
 
-  /* LEXIQUE (section Ressources) : un lexique par thématique, dans l'ordre d'affichage.
+  /* LEXIQUE (page Ressources) : un lexique par thématique, dans l'ordre d'affichage.
+     La recherche de la page Ressources cherche dans tous les lexiques à la fois.
      Chaque ligne : ['Le mot', 'Sa définition.'] */
   lexique: {
     finance: [
@@ -141,6 +142,15 @@ window.DRIVE = {
       ['Association loi 1901', 'Des personnes réunies autour d’un projet sans but lucratif. Beaucoup de clubs de sport et de festivals sont des associations.']
     ]
   },
+
+  /* EXTRAITS (page Réseaux) : les vidéos courtes publiées sur les réseaux, la plus récente en premier.
+     La section « Derniers extraits » n'apparaît que lorsqu'il y en a au moins un.
+     reseau = 'youtube', 'tiktok', 'instagram' ou 'linkedin'
+     lien   = l'adresse de la vidéo
+     image  = une image verticale : adresse complète, ou photo du dossier assets/photos (facultatif)
+     Exemple : { reseau: 'tiktok', titre: 'Le premier poste de notre invité', date: '2027-01-28', lien: 'https://www.tiktok.com/@drivelemedia/video/...', image: '' }, */
+  extraits: [
+  ],
 
   /* L'ÉQUIPE (section « Qui sommes-nous » et fiches de la voiture)
      photo    = une photo carrée du dossier assets/photos, sans la taille ni l'extension

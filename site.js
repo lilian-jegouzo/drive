@@ -9,6 +9,9 @@
   var mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   var date = function(s){if(!s)return '';var p=s.split('-');return (+p[2])+' '+mois[+p[1]-1]+' '+p[0];};
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Depuis une autre page, les ancres de l'accueil (#contact...) passent par ce chemin
+  var accueil = document.body.getAttribute('data-accueil') || '';
+  var contact = accueil + '#contact';
   var survolFin = matchMedia('(hover: hover) and (pointer: fine)').matches;
   // une photo en WebP (plusieurs tailles) avec une version JPEG de repli
   var photo = function(nom, tailles, sizes, alt, cls){
@@ -52,12 +55,11 @@
     var etat = a.querySelector('.reseau-etat');
     if(u){ a.href = u; a.target = '_blank'; a.rel = 'noopener'; if(etat) etat.textContent = 'Nous suivre'; }
   });
-  var noms = {youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',linkedin:'LinkedIn',email:'Contact'};
+  var noms = {youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',linkedin:'LinkedIn'};
   var pied = $('#pied-liens');
   if(pied) Object.keys(noms).forEach(function(k){
     var u = urlDe(k); if(!u) return;
-    var a = document.createElement('a'); a.href = u; a.textContent = noms[k];
-    if(k!=='email'){a.target='_blank';a.rel='noopener';}
+    var a = document.createElement('a'); a.href = u; a.textContent = noms[k]; a.target = '_blank'; a.rel = 'noopener';
     pied.appendChild(a);
   });
   if($('#annee')) $('#annee').textContent = new Date().getFullYear();
@@ -151,13 +153,15 @@
       boite.innerHTML = '<div class="bientot" data-revele><div class="bientot-texte"><div class="bientot-titre">Premier épisode<br><span class="or">en route.</span></div>'+
         '<p>On prépare les premiers tournages. Abonnez-vous pour voir le premier épisode à sa sortie.</p>'+
         (aVenir ? '<div class="bientot-programme"><span>Au programme</span><ul>'+aVenir+'</ul></div>' : '')+
-        (L.youtube ? '<a class="bouton bouton-or" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-or" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>')+
+        (L.youtube ? '<a class="bouton bouton-or" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-or" href="'+contact+'" data-objet="Proposer un invité">Proposer un invité</a>')+
         '</div><div class="bientot-image">'+photo('assets/photos/route',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra fixée sur le pare-brise, sur la route au coucher du soleil')+'</div></div>';
     } else {
+      var max = +boite.getAttribute('data-max') || 0;
       var renduEps = function(id){
         var liste = eps.filter(function(e){ return id === 'tout' || e.theme === id; });
+        if(max) liste = liste.slice(0, max);
         boite.innerHTML = liste.length ? liste.map(carteEpisode).join('') :
-          '<p class="vide">Pas encore d’épisode dans cet univers. Vous connaissez la bonne personne&nbsp;? <a href="#contact" data-objet="Proposer un invité">Proposez-la</a>.</p>';
+          '<p class="vide">Pas encore d’épisode dans cet univers. Vous connaissez la bonne personne&nbsp;? <a href="'+contact+'" data-objet="Proposer un invité">Proposez-la</a>.</p>';
       };
       // tous les univers sont proposés, même encore vides : la porte est ouverte
       barreFiltres('episodes', idsThemes.length ? idsThemes : themesDe(eps), renduEps);
@@ -211,21 +215,53 @@
     }).join('') : '<p class="vide">Les premiers articles arrivent.</p>';
   });
 
-  /* ---------- Lexique : un onglet par thématique ---------- */
-  var lex = D.lexique || {}, dl = $('#lexique'), onglets = $('.lexique-onglets');
+  /* ---------- Lexique : un onglet par thématique, et une recherche dans tous les lexiques ---------- */
+  var lex = D.lexique || {}, dl = $('#liste-lexique'), onglets = $('.lexique-onglets');
+  var champLex = $('#recherche-lexique'), videLex = $('.lexique-vide');
   var idsLex = idsThemes.filter(function(id){ return lex[id] && lex[id].length; });
   Object.keys(lex).forEach(function(id){ if(idsLex.indexOf(id) < 0 && lex[id] && lex[id].length) idsLex.push(id); });
   if(dl && idsLex.length){
+    var ongletLex = idsLex[0];
+    var ligne = function(l, id){ return '<dt>'+esc(l[0])+(id ? '<span class="lexique-theme">'+esc(nomTheme(id) || id)+'</span>' : '')+'</dt><dd>'+esc(l[1])+'</dd>'; };
     var renduLex = function(id){
-      dl.innerHTML = (lex[id] || []).map(function(l){ return '<dt>'+esc(l[0])+'</dt><dd>'+esc(l[1])+'</dd>'; }).join('');
+      ongletLex = id;
+      dl.innerHTML = (lex[id] || []).map(function(l){ return ligne(l); }).join('');
+      if(videLex) videLex.textContent = '';
       $$('.lexique-onglets .filtre').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+    };
+    // sans accents ni majuscules : « economie » trouve « Économie »
+    var simple = function(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var chercher = function(){
+      var q = simple(champLex.value.trim());
+      if(!q){ renduLex(ongletLex); return; }
+      var trouves = [];
+      idsLex.forEach(function(id){ lex[id].forEach(function(l){ if(simple(l[0]).indexOf(q) >= 0 || simple(l[1]).indexOf(q) >= 0) trouves.push([l, id]); }); });
+      // les mots dont le nom commence par la recherche passent en premier
+      trouves.sort(function(x, y){ return (simple(x[0][0]).indexOf(q) === 0 ? 0 : 1) - (simple(y[0][0]).indexOf(q) === 0 ? 0 : 1); });
+      dl.innerHTML = trouves.map(function(x){ return ligne(x[0], x[1]); }).join('');
+      $$('.lexique-onglets .filtre').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      if(videLex) videLex.textContent = trouves.length ? (trouves.length + (trouves.length > 1 ? ' mots trouvés.' : ' mot trouvé.')) : 'Aucun mot ne correspond. Essayez avec un autre mot.';
     };
     if(onglets && idsLex.length > 1){
       onglets.hidden = false;
       onglets.innerHTML = idsLex.map(function(id){ return '<button type="button" class="filtre" data-id="'+esc(id)+'" aria-pressed="false">'+esc(nomTheme(id) || id)+'</button>'; }).join('');
-      onglets.addEventListener('click', function(e){ var b = e.target.closest('.filtre'); if(b) renduLex(b.dataset.id); });
+      onglets.addEventListener('click', function(e){ var b = e.target.closest('.filtre'); if(!b) return; if(champLex) champLex.value = ''; renduLex(b.dataset.id); });
     }
+    if(champLex) champLex.addEventListener('input', chercher);
     renduLex(idsLex[0]);
+  }
+
+  /* ---------- Réseaux : les derniers extraits (contenu.js > extraits), affichés dès qu'il y en a ---------- */
+  var extraits = (D.extraits || []).filter(function(x){ return x && x.lien; });
+  if(extraits.length && $('#liste-extraits')){
+    $('#liste-extraits').innerHTML = extraits.map(function(x, i){
+      var img = x.image ? (/^https?:/.test(x.image) ? '<img loading="lazy" decoding="async" src="'+esc(x.image)+'" alt="">' : photo(x.image, tailles(x.image), '(max-width:820px) 50vw, 25vw', '')) : '';
+      return '<a class="extrait" href="'+esc(x.lien)+'" target="_blank" rel="noopener" data-revele style="--i:'+(i%4)+'">'+
+        '<span class="extrait-image">'+img+'</span>'+
+        '<span class="extrait-meta">'+esc(noms[x.reseau] || x.reseau || '')+(x.date ? ' · '+date(x.date) : '')+'</span>'+
+        '<span class="extrait-titre">'+esc(x.titre)+'</span></a>';
+    }).join('');
+    $('#extraits').hidden = false;
   }
 
   /* ---------- Adresse avec filtre (#episodes?theme=tech) : on filtre, puis on descend à la section ---------- */
@@ -284,7 +320,7 @@
     addEventListener('resize', function(){ if(getComputedStyle(burger).display === 'none' && !menu.hidden) ouvrir(false); });
   }
   // Lien actif dans la navigation
-  var liensNav = $$('.nav a');
+  var liensNav = $$('.nav a').filter(function(a){ return /^#[\w-]+$/.test(a.getAttribute('href')); });
   if('IntersectionObserver' in window && liensNav.length){
     var cibles = liensNav.map(function(a){ return document.querySelector(a.getAttribute('href')); });
     var io = new IntersectionObserver(function(){
@@ -389,6 +425,11 @@
     });
   }
 
+  if(!document.getElementById('form-contact')) document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-objet]'); if(!a) return;
+    try { sessionStorage.setItem('drive-objet', a.dataset.objet); } catch(err){}
+  });
+
   /* ---------- Formulaire : envoi par FormSubmit vers l'adresse de contact (liens.email) ---------- */
   var form = document.getElementById('form-contact');
   if(form){
@@ -410,10 +451,9 @@
     };
     form.addEventListener('change', function(e){ if(e.target.name === 'objet') adapter(); });
     // Les liens « Proposer un invité », « Prendre place »… choisissent l'objet du message
-    document.addEventListener('click', function(e){
-      var a = e.target.closest('[data-objet]'); if(!a) return;
-      $$('#form-contact input[name="objet"]').forEach(function(r){ if(r.value === a.dataset.objet){ r.checked = true; adapter(); } });
-    });
+    var choisirObjet = function(v){ $$('#form-contact input[name="objet"]').forEach(function(r){ if(r.value === v){ r.checked = true; adapter(); } }); };
+    document.addEventListener('click', function(e){ var a = e.target.closest('[data-objet]'); if(a) choisirObjet(a.dataset.objet); });
+    try { var retenu = sessionStorage.getItem('drive-objet'); if(retenu){ sessionStorage.removeItem('drive-objet'); choisirObjet(retenu); } } catch(err){}
 
     var etat = form.querySelector('.form-etat');
     var dire = function(t, classe){ etat.textContent = t; etat.className = 'form-etat ' + (classe || ''); };

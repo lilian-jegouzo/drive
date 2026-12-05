@@ -20,20 +20,47 @@
 <link rel="apple-touch-icon" href="../assets/icones/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"Comment se préparer avant de monter dans DRIVE","datePublished":"2026-12-05","inLanguage":"fr-FR","image":"https://drivelemedia.fr/assets/photos/arriere-1600.jpg","author":{"@type":"Organization","name":"DRIVE","url":"https://drivelemedia.fr/"},"publisher":{"@type":"Organization","name":"DRIVE","logo":{"@type":"ImageObject","url":"https://drivelemedia.fr/assets/icones/icone-512.png"}}}
 </script>
 </head>
-<body class="logo-vitesse">
+<body class="logo-vitesse" data-accueil="../">
+<!-- debut:barre -->
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
 <header class="barre">
   <a class="marque" href="../" aria-label="DRIVE, accueil">
     <img class="marque-d" src="../assets/logos/d-2d.svg" alt="DRIVE" width="53" height="40">
   </a>
-  <a class="bouton bouton-or petit barre-contact barre-seule" href="../#contact">Contact</a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="../#media">Le média</a>
+    <a href="../#equipe">L’équipe</a>
+    <a href="../#thematiques">Thématiques</a>
+    <a href="../episodes.html">Épisodes</a>
+    <a href="../ressources.html" aria-current="page">Ressources</a>
+    <a href="../reseaux.html">Réseaux</a>
+  </nav>
+  <a class="bouton bouton-or petit barre-contact" href="../#contact">Contact</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
 </header>
 
+<div class="menu" id="menu" hidden>
+  <nav class="menu-liens" aria-label="Menu">
+    <a href="../#media">Le média</a>
+    <a href="../#equipe">L’équipe</a>
+    <a href="../#thematiques">Thématiques</a>
+    <a href="../episodes.html">Épisodes</a>
+    <a href="../ressources.html" aria-current="page">Ressources</a>
+    <a href="../reseaux.html">Réseaux</a>
+    <a href="../#contact">Contact</a>
+  </nav>
+  <a class="menu-mail" data-lien="email" data-texte href="#"></a>
+</div>
+<!-- fin:barre -->
+
 <main class="article" id="contenu">
-  <a class="retour" href="../#articles">← Tous les articles</a>
+  <a class="retour" href="../ressources.html#articles">← Tous les articles</a>
   <h1>Comment se préparer avant de monter dans DRIVE</h1>
   <p class="chapo">Vous allez monter à l’arrière et vous vous demandez quoi préparer. Pas grand-chose, en vrai. Voici ce qui aide le jour du tournage.</p>
   <p class="date">5 décembre 2026 · Pour nos invités · L’équipe DRIVE</p>
@@ -64,12 +91,35 @@
   <p>Une question avant de monter&nbsp;? <a href="../#contact">Écrivez-nous</a>.</p>
 </main>
 
+<!-- debut:pied -->
 <footer class="pied">
-  <span class="pied-mot">DRIVE</span>
+  <div class="pied-haut">
+    <a class="pied-mot" href="../" aria-label="DRIVE, accueil">DRIVE</a>
+    <div class="pied-colonnes">
+      <nav class="pied-col" aria-label="Pages du site">
+        <span class="pied-titre">Le site</span>
+        <a href="../#media">Le média</a>
+        <a href="../#equipe">L’équipe</a>
+        <a href="../#thematiques">Thématiques</a>
+        <a href="../episodes.html">Épisodes</a>
+        <a href="../ressources.html" aria-current="page">Ressources</a>
+        <a href="../reseaux.html">Réseaux</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <nav class="pied-col" id="pied-liens" aria-label="Nos réseaux">
+        <span class="pied-titre">Nous suivre</span>
+      </nav>
+    </div>
+  </div>
+  <a class="pied-mail" data-lien="email" data-texte href="#"></a>
   <div class="pied-mention">
-    <span>Média indépendant animé par deux étudiants d’ESCP Business School. Photos&nbsp;: Unsplash.</span>
+    <span>Média indépendant animé par deux étudiants d’ESCP Business School. Photos&nbsp;: Unsplash. © <span id="annee">2026</span> DRIVE</span>
     <a href="../mentions-legales.html">Mentions légales</a>
   </div>
 </footer>
+<!-- fin:pied -->
+
+<script src="../contenu.js"></script>
+<script src="../site.js"></script>
 </body>
 </html>
