@@ -205,9 +205,9 @@
   if(listeArts) barreFiltres('articles', themesDe(arts), function(id){
     var liste = arts.filter(function(a){ return id === 'tout' || a.theme === id; });
     listeArts.innerHTML = liste.length ? liste.map(function(a){
-      var meta = [esc(nomTheme(a.theme)), date(a.date)].filter(Boolean).join(' · ');
+      var meta = [esc(nomTheme(a.theme) || a.rubrique || ''), date(a.date)].filter(Boolean).join(' · ');
       return '<a class="art" href="'+esc(a.lien)+'">'+
-        (a.image ? '<span class="art-image">'+photo(a.image,[600,1000,1600],'(max-width:820px) 100vw, 240px','')+'</span>' : '<span></span>')+
+        (a.image ? '<span class="art-image">'+photo(a.image,tailles(a.image),'(max-width:820px) 100vw, 240px','')+'</span>' : '<span></span>')+
         '<span><span class="art-date">'+meta+'</span><span class="art-titre">'+esc(a.titre)+'</span><span class="art-chapo">'+esc(a.chapo)+'</span></span>'+
         '<span class="art-fleche" aria-hidden="true">→</span></a>';
     }).join('') : '<p class="vide">Les premiers articles arrivent.</p>';

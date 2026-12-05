@@ -69,8 +69,18 @@ window.DRIVE = {
   /* ARTICLES : chaque article est une page dans le dossier articles/.
      Pour en ajouter un : dupliquer articles/qui-fait-quoi.html, changer le texte,
      puis ajouter une ligne ici. image (facultatif) : une photo du dossier assets/photos,
-     sans la taille ni l'extension (ex. 'assets/photos/cotations'). */
+     sans la taille ni l'extension (ex. 'assets/photos/cotations').
+     theme peut rester vide pour un article qui concerne tout le monde : rubrique (facultatif) s'affiche alors à sa place. */
   articles: [
+    {
+      titre: 'Comment se préparer avant de monter dans DRIVE',
+      date: '2026-12-05',
+      theme: '',
+      rubrique: 'Pour nos invités',
+      lien: 'articles/se-preparer.html',
+      image: 'assets/photos/arriere',
+      chapo: 'Ce qu’il faut préparer, quoi porter, et comment se passe le tournage quand on est l’invité.'
+    },
     {
       titre: 'Sales, trading, structuration : qui fait quoi en salle de marché',
       date: '2026-11-24',
@@ -121,6 +131,14 @@ window.DRIVE = {
       ['Politique monétaire', 'Les décisions de la banque centrale sur les taux et la quantité de monnaie, pour tenir l’inflation.'],
       ['Récession', 'Un recul de l’activité. On parle souvent de récession après deux trimestres de baisse du PIB d’affilée.'],
       ['Dette publique', 'Ce que doivent l’État, les collectivités et la Sécurité sociale, souvent exprimé en pourcentage du PIB.']
+    ],
+    societe: [
+      ['Reconversion', 'Changer de métier en cours de carrière, souvent après une formation.'],
+      ['Alternance', 'Une formation partagée entre l’école et une entreprise, qui verse un salaire à l’étudiant.'],
+      ['Pigiste', 'Un journaliste payé à l’article ou au reportage, qui travaille souvent pour plusieurs médias.'],
+      ['Intermittent du spectacle', 'Un artiste ou un technicien employé sur des contrats courts, avec une assurance chômage prévue pour les périodes entre deux contrats.'],
+      ['Sportif de haut niveau', 'Un statut accordé par le ministère des Sports, qui permet d’aménager ses études ou son travail autour des entraînements et des compétitions.'],
+      ['Association loi 1901', 'Des personnes réunies autour d’un projet sans but lucratif. Beaucoup de clubs de sport et de festivals sont des associations.']
     ]
   },
 

@@ -311,7 +311,7 @@ chargeur.load(window.DRIVE_GLB || 'assets/modeles/voiture.glb', gltf => {
   m.position.y -= bb.min.y; m.position.x -= (bb.min.x + bb.max.x)/2; m.position.z -= (bb.min.z + bb.max.z)/2;
   ombreContact();
   modele = true;
-}, e => { if (chargement) chargement.style.setProperty('--p', Math.min(1, e.loaded / (e.total || 5.6e6)).toFixed(3)); }, echec);
+}, e => { if (chargement) chargement.style.setProperty('--p', Math.min(1, e.loaded / (e.total || 3.2e6)).toFixed(3)); }, echec);
 
 // Ombre de contact : la voiture vue d'en dessous, floutée, posée au sol (calculée une fois, la voiture ne bouge pas).
 // Elle ancre les roues et assombrit le dessous de caisse, comme sous une vraie voiture de studio.
