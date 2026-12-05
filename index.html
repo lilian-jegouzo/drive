@@ -40,7 +40,7 @@
 
 <header class="barre">
   <a class="marque" href="./" aria-label="DRIVE, accueil">
-    <img class="marque-d" src="assets/logos/d-chrome.png" alt="DRIVE" width="54" height="42">
+    <img class="marque-d" src="assets/logos/d-2d.svg" alt="DRIVE" width="53" height="40">
   </a>
   <nav class="nav" aria-label="Navigation principale">
     <a href="#media">Le média</a>
@@ -148,34 +148,42 @@
   </section>
 
   <section id="equipe" class="bloc equipe-bloc" aria-labelledby="titre-equipe">
-    <div class="bloc-tete">
-      <h2 id="titre-equipe" data-revele>Qui<br>sommes-nous&nbsp;?</h2>
-      <p class="bloc-chapo" data-revele>Deux étudiants d’ESCP Business School. On a lancé DRIVE pour écouter des gens qui ont fait du chemin, et partager ce qu’ils racontent.</p>
+    <div class="equipe-tete">
+      <h2 id="titre-equipe" data-revele>Qui <span class="insec">sommes-nous&nbsp;?</span></h2>
+      <p class="equipe-chapo" data-revele>Deux étudiants d’ESCP Business School. On a lancé DRIVE pour écouter des gens qui ont fait du chemin, et partager ce qu’ils racontent.</p>
     </div>
     <div class="membres">
       <article class="membre" data-revele style="--i:0">
-        <div class="membre-photo">
-          <picture>
-            <source type="image/webp" srcset="assets/photos/lilian-600.webp 600w, assets/photos/lilian-900.webp 900w" sizes="(max-width:600px) 100vw, 45vw">
-            <img src="assets/photos/lilian-900.jpg" alt="Portrait de Lilian Jégouzo" loading="lazy" decoding="async" width="900" height="1125">
-          </picture>
-        </div>
-        <h3 class="membre-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h3>
-        <p class="membre-role" data-equipe="0" data-champ="role"></p>
-        <p class="membre-bio" data-equipe="0" data-champ="bio"></p>
-        <a class="lien-fleche membre-lien" data-equipe="0" data-champ="linkedin" href="#" target="_blank" rel="noopener" hidden>Le profil LinkedIn de Lilian</a>
+        <a class="membre-carte" data-equipe="0" data-champ="linkedin" href="https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/" target="_blank" rel="noopener">
+          <span class="membre-photo">
+            <picture>
+              <source type="image/webp" srcset="assets/photos/lilian-400.webp 400w, assets/photos/lilian-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
+              <img src="assets/photos/lilian-800.jpg" alt="" loading="lazy" decoding="async" width="800" height="800">
+            </picture>
+          </span>
+          <div class="membre-texte">
+            <h3 class="membre-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h3>
+            <span class="membre-role" data-equipe="0" data-champ="role"></span>
+            <span class="membre-bio" data-equipe="0" data-champ="bio"></span>
+            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
+          </div>
+        </a>
       </article>
       <article class="membre" data-revele style="--i:1">
-        <div class="membre-photo">
-          <picture>
-            <source type="image/webp" srcset="assets/photos/raphael-600.webp 600w, assets/photos/raphael-900.webp 900w" sizes="(max-width:600px) 100vw, 45vw">
-            <img src="assets/photos/raphael-900.jpg" alt="Portrait de Raphaël Chouraqui" loading="lazy" decoding="async" width="900" height="1125">
-          </picture>
-        </div>
-        <h3 class="membre-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h3>
-        <p class="membre-role" data-equipe="1" data-champ="role"></p>
-        <p class="membre-bio" data-equipe="1" data-champ="bio"></p>
-        <a class="lien-fleche membre-lien" data-equipe="1" data-champ="linkedin" href="#" target="_blank" rel="noopener" hidden>Le profil LinkedIn de Raphaël</a>
+        <a class="membre-carte" data-equipe="1" data-champ="linkedin" href="https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/" target="_blank" rel="noopener">
+          <span class="membre-photo">
+            <picture>
+              <source type="image/webp" srcset="assets/photos/raphael-400.webp 400w, assets/photos/raphael-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
+              <img src="assets/photos/raphael-800.jpg" alt="" loading="lazy" decoding="async" width="800" height="800">
+            </picture>
+          </span>
+          <div class="membre-texte">
+            <h3 class="membre-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h3>
+            <span class="membre-role" data-equipe="1" data-champ="role"></span>
+            <span class="membre-bio" data-equipe="1" data-champ="bio"></span>
+            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
+          </div>
+        </a>
       </article>
     </div>
   </section>

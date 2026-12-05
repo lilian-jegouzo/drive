@@ -245,7 +245,7 @@
   $$('[data-equipe]').forEach(function(el){
     var m = (D.equipe || [])[+el.dataset.equipe], v = m && m[el.dataset.champ];
     if (!v) return;
-    if (el.dataset.champ === 'linkedin'){ if(v.indexOf('https://www.linkedin.com/') === 0 || v.indexOf('https://linkedin.com/') === 0){ el.href = v; el.hidden = false; } }
+    if (el.dataset.champ === 'linkedin'){ if(v.indexOf('https://www.linkedin.com/') === 0 || v.indexOf('https://linkedin.com/') === 0) el.href = v; }
     else el.textContent = v;
   });
 
@@ -323,6 +323,38 @@
     };
     addEventListener('scroll', function(){ if(!attente){ attente = true; requestAnimationFrame(bouge); } }, {passive:true});
     addEventListener('resize', bouge); bouge();
+  }
+
+  /* ---------- Qui sommes-nous : les cartes s'inclinent au défilement, et vers la souris sur ordinateur ---------- */
+  var cartesEquipe = $$('.membre-carte');
+  if(cartesEquipe.length && !calme){
+    var etats = cartesEquipe.map(function(c, i){ return {c:c, cote: i % 2 ? 1 : -1, rx:0, ry:0, tx:0, ty:0, gx:50, gy:30, souris:null}; });
+    var anim = 0, vue = false;
+    var pas = function(){
+      var h = innerHeight, bouge = false;
+      etats.forEach(function(e){
+        var r = e.c.getBoundingClientRect();
+        // défilement : la carte arrive inclinée et se redresse au milieu de l'écran
+        var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - h / 2) / (h * .55)));
+        var rx = p * 12, ry = e.cote * p * 9;
+        if(e.souris){ rx = rx * .25 + (.5 - e.souris.y) * 20; ry = ry * .25 + (e.souris.x - .5) * 26; }
+        e.rx += (rx - e.rx) * .12; e.ry += (ry - e.ry) * .12;
+        var gx = e.souris ? e.souris.x * 100 : 50 - e.ry * 2.4, gy = e.souris ? e.souris.y * 100 : 30 + e.rx * 2;
+        e.gx += (gx - e.gx) * .15; e.gy += (gy - e.gy) * .15;
+        e.c.style.setProperty('--rx', e.rx.toFixed(2)); e.c.style.setProperty('--ry', e.ry.toFixed(2));
+        e.c.style.setProperty('--gx', e.gx.toFixed(1) + '%'); e.c.style.setProperty('--gy', e.gy.toFixed(1) + '%');
+        if(Math.abs(rx - e.rx) > .05 || Math.abs(ry - e.ry) > .05) bouge = true;
+      });
+      anim = bouge && vue ? requestAnimationFrame(pas) : 0;
+    };
+    var relance = function(){ if(!anim && vue) anim = requestAnimationFrame(pas); };
+    new IntersectionObserver(function(en){ vue = en[0].isIntersecting; relance(); }, {rootMargin:'120px 0px'}).observe($('.membres'));
+    addEventListener('scroll', relance, {passive:true}); addEventListener('resize', relance);
+    if(survolFin) etats.forEach(function(e){
+      e.c.addEventListener('pointermove', function(ev){ var r = e.c.getBoundingClientRect(); e.souris = {x:(ev.clientX - r.left) / r.width, y:(ev.clientY - r.top) / r.height}; e.c.classList.add('survol'); relance(); });
+      e.c.addEventListener('pointerleave', function(){ e.souris = null; e.c.classList.remove('survol'); relance(); });
+    });
+    pas();
   }
 
   /* ---------- Cartes photo : inclinaison 3D qui suit la souris, reflet lumineux ---------- */

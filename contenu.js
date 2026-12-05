@@ -125,22 +125,22 @@ window.DRIVE = {
   },
 
   /* L'ÉQUIPE (section « Qui sommes-nous » et fiches de la voiture)
-     photo    = une photo du dossier assets/photos, sans la taille ni l'extension
-     linkedin = l'adresse complète du profil (le bouton reste masqué tant qu'elle est vide) */
+     photo    = une photo carrée du dossier assets/photos, sans la taille ni l'extension
+     linkedin = l'adresse complète du profil : un clic sur la carte y mène */
   equipe: [
     {
       nom: 'Lilian Jégouzo',
       role: 'Co-fondateur · au volant',
       bio: 'En master à ESCP Business School, spécialisé en finance de marché. Il se destine à la structuration.',
       photo: 'assets/photos/lilian',
-      linkedin: ''
+      linkedin: 'https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/'
     },
     {
       nom: 'Raphaël Chouraqui',
       role: 'Co-fondateur · à l’interview',
       bio: 'Étudiant à ESCP Business School, en finance de marché. Il se destine au trading.',
       photo: 'assets/photos/raphael',
-      linkedin: ''
+      linkedin: 'https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/'
     }
   ]
 };

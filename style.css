@@ -180,18 +180,36 @@ body.logo-vitesse .hero-repli{transform:skewX(var(--penche))}
 .deroule-texte strong{color:var(--encre);font-weight:700}
 @media (max-width:1000px){.deroule{grid-template-columns:minmax(0,1fr)}.deroule h2{font-size:min(96px,10.4cqi)}.deroule-texte{padding-top:0}}
 
-/* Qui sommes-nous : deux portraits, un nom, quelques lignes, le lien LinkedIn */
-.equipe-bloc .bloc-tete h2{font-size:min(120px,8.6cqi)}
-.membres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px);max-width:1080px}
-.membre{min-width:0}
-.membre-photo{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--gris-clair)}
-.membre-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--doux)}
-.membre:hover .membre-photo img{transform:scale(1.03)}
-.membre-nom{margin-top:22px;font-size:clamp(22px,2.4vw,32px)}
-.membre-role{margin-top:6px;color:var(--marine-2);font-weight:600}
-.membre-bio{margin-top:10px;color:var(--gris);line-height:1.55;max-width:40ch}
-.membre-lien{display:inline-block;margin-top:14px;color:var(--marine)}
-@media (max-width:600px){.membres{grid-template-columns:minmax(0,1fr)}.membre-photo{aspect-ratio:1}.membre-photo img{object-position:50% 18%}}
+/* Qui sommes-nous : titre centré, deux cartes en relief, cliquables vers LinkedIn */
+.equipe-tete{text-align:center;margin:0 auto clamp(36px,5vw,64px)}
+.equipe-tete h2{font-size:min(72px,5.4cqi)}
+.equipe-tete .insec{white-space:nowrap}
+.equipe-chapo{margin:18px auto 0;color:var(--gris);font-size:clamp(16px,1.4vw,19px);max-width:44ch}
+.membres{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(28px,5vw,72px)}
+.membre{display:flex;perspective:1100px;width:clamp(240px,19vw,272px)}
+.membre-carte{--rx:0;--ry:0;position:relative;display:block;flex:1;padding:14px 14px 22px;border-radius:18px;color:#fff;text-decoration:none;
+  background:linear-gradient(160deg,#17306A 0%,#0F2554 45%,#0A1631 100%);transform-style:preserve-3d;
+  transform:rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),calc(var(--ry) * -1.4px) calc(26px + var(--rx) * 1.2px) 50px -18px rgba(11,26,51,.45),0 4px 12px rgba(11,26,51,.12);
+  transition:box-shadow .5s var(--doux)}
+.membre-carte.survol{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),calc(var(--ry) * -1.8px) calc(40px + var(--rx) * 1.6px) 70px -18px rgba(11,26,51,.55),0 6px 16px rgba(11,26,51,.14)}
+.membre-carte:active{scale:.985}
+.membre-carte:focus-visible{outline:3px solid var(--or);outline-offset:4px}
+.membre-photo{position:relative;display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#E9ECF1;transform:translateZ(22px);box-shadow:0 18px 30px -14px rgba(0,0,0,.55)}
+.membre-photo img{width:100%;height:100%;object-fit:cover}
+.membre-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.34),rgba(255,255,255,0) 52%);mix-blend-mode:soft-light}
+.membre-texte{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 6px 0;transform:translateZ(22px)}
+.membre-nom{width:min-content;font-size:clamp(19px,1.6vw,22px);line-height:1.12}
+.membre-role{margin-top:8px;color:var(--or);font-weight:600;font-size:14px}
+.membre-bio{margin-top:10px;color:#C9D3E4;font-size:14px;line-height:1.5}
+.membre-lien{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:14px;font-weight:600;transition:background .3s}
+.membre-lien img{width:20px;height:auto}
+.membre-lien::after{content:"→";transition:transform .3s var(--doux)}
+.membre-carte:hover .membre-lien{background:rgba(255,255,255,.16)}
+.membre-carte:hover .membre-lien::after{transform:translateX(4px)}
+@media (max-width:900px){.equipe-tete h2{font-size:min(64px,8.4cqi)}.equipe-tete .insec{display:block}}
+@media (max-width:560px){.membre{width:min(100%,264px)}}
+@media (prefers-reduced-motion:reduce){.membre-carte{transform:none}}
 /* écran tactile : petite photo à côté de la phrase */
 .univers-vignette{display:block;width:clamp(64px,7vw,96px);aspect-ratio:1;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
 .univers-vignette img{display:block;width:100%;height:100%;object-fit:cover}
