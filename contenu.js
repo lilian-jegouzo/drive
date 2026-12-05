@@ -19,10 +19,10 @@ window.DRIVE = {
 
   /* Liens des réseaux. Laisser '' tant que le compte n'existe pas : le lien est alors masqué. */
   liens: {
-    youtube:   '',
-    tiktok:    '',
-    instagram: '',
-    linkedin:  '',
+    youtube:   'https://www.youtube.com/@DriveLeMedia',
+    tiktok:    'https://www.tiktok.com/@drivelemedia',
+    instagram: 'https://www.instagram.com/drivelemedia/',
+    linkedin:  'https://www.linkedin.com/in/drivelemedia/',
     email:     'drivemedia.contact@gmail.com'
   },
 
