@@ -73,14 +73,12 @@
   /* ---------- Thématiques : tous les univers en lignes, présentés de la même façon ---------- */
   var univers = $('#univers');
   if(univers && themes.length){
-    var lien = function(t){ return '#episodes?theme=' + encodeURIComponent(t.id); };
     // Sur écran tactile, pas de survol : chaque ligne montre sa photo en petit
     univers.innerHTML = '<ul class="univers-liste'+(survolFin ? '' : ' vignettes')+'">'+themes.map(function(t, i){
-        return '<li data-revele style="--i:'+(i%3)+'"><a class="univers-ligne" href="'+lien(t)+'"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
+        return '<li data-revele style="--i:'+(i%3)+'"><div class="univers-ligne"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
           '<span class="univers-nom">'+esc(t.nom)+'</span>'+
           (!survolFin ? '<span class="univers-vignette">'+(t.photo ? photo(t.photo, tailles(t.photo), '96px', '') : '')+'</span>' : '')+
-          '<span class="univers-phrase">'+esc(t.phrase)+'</span>'+
-          '<span class="univers-fleche" aria-hidden="true">→</span></a></li>';
+          '<span class="univers-phrase">'+esc(t.phrase)+'</span></div></li>';
       }).join('')+'</ul>';
 
     // Au survol d'une ligne, sa photo suit la souris (ordinateur seulement)

@@ -149,14 +149,14 @@ window.DRIVE = {
     {
       nom: 'Lilian Jégouzo',
       role: 'Co-fondateur · au volant',
-      bio: 'En master à ESCP Business School, spécialisé en finance de marché. Il se destine à la structuration.',
+      bio: 'Étudiant en master à ESCP Business School, spécialité finance de marché.',
       photo: 'assets/photos/lilian',
       linkedin: 'https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/'
     },
     {
       nom: 'Raphaël Chouraqui',
       role: 'Co-fondateur · à l’interview',
-      bio: 'Étudiant à ESCP Business School, en finance de marché. Il se destine au trading.',
+      bio: 'En master à ESCP Business School, il étudie la finance de marché.',
       photo: 'assets/photos/raphael',
       linkedin: 'https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/'
     }

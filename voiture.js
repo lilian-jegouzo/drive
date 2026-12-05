@@ -376,6 +376,21 @@ const MENU = {
 /* ---------- État ---------- */
 const ecran = document.querySelector('.ecran');
 const points = [...document.querySelectorAll('.point')];
+const boutonsPlaces = [...document.querySelectorAll('.place')];
+// Place survolée dehors : par un bouton, ou en passant la souris sur le siège ; le siège s'éclaire et un repère s'affiche
+let survolBouton = null, survolSiege = null, survol = null, eclat = 0;
+const majSurvol = () => {
+  const s = vue === 'exterieur' && !anim ? (survolBouton || survolSiege) : null;
+  if (s === survol) return;
+  survol = s;
+  boutonsPlaces.forEach(b => b.classList.toggle('actif', b.dataset.aller === s));
+  ecran.classList.toggle('sur-siege', !!survolSiege && s === survolSiege);
+};
+boutonsPlaces.forEach(b => {
+  const on = () => { survolBouton = b.dataset.aller; majSurvol(); }, off = () => { if (survolBouton === b.dataset.aller) survolBouton = null; majSurvol(); };
+  b.addEventListener('pointerenter', on); b.addEventListener('focus', on);
+  b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+});
 const navigation = document.querySelector('.voiture-nav');
 let vue = 'exterieur', anim = null, dedans = 0, arrivee = 1;
 const horloge = new THREE.Clock(), fige = params.has('capture') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -394,6 +409,22 @@ if (fin) addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('pointerdown', e => { if (vue !== 'exterieur' || anim) return; glisse = e.clientX; elan = 0; aGlisse = false; });
 addEventListener('pointermove', e => { if (glisse === null) return; const dx = e.clientX - glisse; glisse = e.clientX; if (Math.abs(dx) > 1) aGlisse = true; tour -= dx * .006; elan = -dx * .006; }, {passive:true});
 addEventListener('pointerup', () => { glisse = null; });
+// Sur ordinateur, la souris sur un siège (à travers la vitre) le désigne ; un clic y entre
+if (fin) renderer.domElement.addEventListener('pointermove', e => {
+  let choix = null;
+  if (vue === 'exterieur' && !anim && glisse === null && modele){
+    const r = renderer.domElement.getBoundingClientRect(), W = r.width, H = r.height, ex = e.clientX - r.left, ey = e.clientY - r.top;
+    let mieux = 42;
+    for (const s in ancres){
+      tmp.copy(ancres[s]).applyMatrix4(voiture.matrixWorld).project(camera);
+      const d = Math.hypot((tmp.x * .5 + .5) * W - ex, (-tmp.y * .5 + .5) * H - ey);
+      if (d < mieux){ mieux = d; choix = s; }
+    }
+  }
+  if (choix !== survolSiege){ survolSiege = choix; majSurvol(); }
+}, {passive:true});
+renderer.domElement.addEventListener('pointerleave', () => { if (survolSiege){ survolSiege = null; majSurvol(); } });
+renderer.domElement.addEventListener('click', () => { if (vue === 'exterieur' && !anim && !aGlisse && survolSiege) allerA(survolSiege); });
 addEventListener('pointercancel', () => { glisse = null; });
 
 // Recul sur écran étroit pour garder la voiture entière, et décalage pour laisser la place au texte
@@ -437,8 +468,8 @@ function allerA(cible){
   const sortir = cible === 'exterieur', entrer = depart === 'exterieur';
   anim = {P:new THREE.CatmullRomCurve3(P, false, 'centripetal'), Q:new THREE.CatmullRomCurve3(Q, false, 'centripetal'),
     t0:performance.now(), duree:fige ? 1 : entrer ? 2300 : sortir ? 2000 : 1400, entrer, sortir, cible};
-  vue = cible; arrivee = 0;
-  majInterface();
+  vue = cible; arrivee = 0; survolBouton = survolSiege = null;
+  majInterface(); majSurvol();
 }
 // Pendant la sortie, la dernière position suit la souris (pas de saut à l'arrivée)
 const visee = new THREE.Vector3(), pos = new THREE.Vector3(), vise = new THREE.Vector3();
@@ -461,14 +492,14 @@ function majInterface(){
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-aller]'); if (!b || !ecran.contains(b)) return;
   allerA(b.dataset.aller);
-  if (b.classList.contains('point')) { const nav = navigation && navigation.querySelector('.vnav'); if (nav) nav.focus({preventScroll:true}); }
+  if (b.classList.contains('point') || b.classList.contains('place')) { const nav = navigation && navigation.querySelector('.vnav'); if (nav) nav.focus({preventScroll:true}); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && vue !== 'exterieur' && ecran.getBoundingClientRect().top < innerHeight / 2) allerA('exterieur'); });
 
 function placerPoints(){
   const W = conteneur.clientWidth, H = conteneur.clientHeight;
   for (const b of points){
-    const s = b.dataset.aller, montrer = !anim && s !== vue;
+    const s = b.dataset.aller, montrer = !anim && vue === 'exterieur' && s === survol;
     if (montrer){
       tmp.copy(ancres[s]).applyMatrix4(voiture.matrixWorld).project(camera);
       const x = (tmp.x * .5 + .5) * W, y = (-tmp.y * .5 + .5) * H;
@@ -525,7 +556,7 @@ renderer.setAnimationLoop(() => {
     if (anim.sortir){ const n = anim.P.points.length - 1; poseExt(anim.P.points[n], anim.Q.points[n], angleExt()); anim.P.updateArcLengths(); anim.Q.updateArcLengths(); }
     anim.P.getPointAt(e, pos); anim.Q.getPointAt(e, vise);
     dedans = anim.entrer ? entre(.28, .72, e) : anim.sortir ? 1 - entre(.3, .78, e) : 1;
-    if (t >= 1){ anim = null; arrivee = 0; majInterface(); }
+    if (t >= 1){ anim = null; arrivee = 0; majInterface(); majSurvol(); }
   } else if (vue === 'exterieur'){
     poseExt(pos, vise, angleExt()); dedans = 0;
   } else {
@@ -543,18 +574,20 @@ renderer.setAnimationLoop(() => {
   if (Math.abs(camera.fov - fov) > .01){ camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.position.copy(pos); camera.lookAt(vise); visee.copy(vise);
   // Les vitres s'effacent à l'approche pour laisser voir l'habitacle, la lumière passe de studio à habitacle
-  vitre.opacity = .86 - .8 * entre(0, .55, dedans);
+  eclat += ((survol ? 1 : 0) - eclat) * .1;
+  vitre.opacity = .86 - .8 * entre(0, .55, dedans) - .36 * eclat * (1 - dedans);
   ciel.intensity = .9 - .55 * dedans;
   habitacle.intensity = 1.2 * dedans;
   miroir.visible = voile.visible = dedans < .97;
   if (window.__debug.contact) window.__debug.contact.visible = dedans < .97;
   // Le siège choisi s'éclaire une fois arrivé
-  const cibleSpot = !anim && vue !== 'exterieur' ? 5 : 0; spot += (cibleSpot - spot) * .06;
-  if (vue !== 'exterieur'){ const pl = places[vue]; projecteur.position.set(pl.x + .1, 1.75, pl.z); projecteur.target.position.set(pl.x + .15, .85, pl.z); }
+  const cibleSpot = !anim && vue !== 'exterieur' ? 5 : survol ? 14 : 0; spot += (cibleSpot - spot) * (survol ? .14 : .06);
+  const siegeEclaire = vue !== 'exterieur' ? vue : survol;
+  if (siegeEclaire){ const pl = places[siegeEclaire]; projecteur.position.set(pl.x + .1, 1.75, pl.z); projecteur.target.position.set(pl.x + .15, .85, pl.z); }
   projecteur.intensity = spot;
   placerPoints(); placerFiches();
   renderer.render(scene, camera);
   if (modele && ++images === 3){ section.classList.add('prete'); window.__voiturePrete = true; if (params.get('vue')) allerA(params.get('vue')); } // la 3D remplace l'image d'attente
   if (!fige) surveille();
 });
-window.__debug = Object.assign(window.__debug || {}, {sol, voile, miroir, scene, voiture, peinture, ciel, soleil, renderer, envAuto, allerA, etat:() => ({vue, anim:!!anim, modele, images, visible})});
+window.__debug = Object.assign(window.__debug || {}, {sol, voile, miroir, scene, voiture, peinture, ciel, soleil, renderer, envAuto, allerA, camera, ancres, etat:() => ({vue, anim:!!anim, modele, images, visible})});
