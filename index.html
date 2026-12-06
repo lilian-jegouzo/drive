@@ -44,10 +44,9 @@
     <img class="marque-d" src="assets/logos/d-2d.svg" alt="DRIVE" width="53" height="40">
   </a>
   <nav class="nav" aria-label="Navigation principale">
-    <a href="#media">Le média</a>
-    <a href="#equipe">L’équipe</a>
-    <a href="#thematiques">Thématiques</a>
     <a href="episodes.html">Épisodes</a>
+    <a href="thematiques.html">Thématiques</a>
+    <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
     <a href="ressources.html">Ressources</a>
     <a href="reseaux.html">Réseaux</a>
   </nav>
@@ -57,10 +56,10 @@
 
 <div class="menu" id="menu" hidden>
   <nav class="menu-liens" aria-label="Menu">
-    <a href="#media">Le média</a>
-    <a href="#equipe">L’équipe</a>
-    <a href="#thematiques">Thématiques</a>
+    <a href="./" aria-current="page">Accueil</a>
     <a href="episodes.html">Épisodes</a>
+    <a href="thematiques.html">Thématiques</a>
+    <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
     <a href="ressources.html">Ressources</a>
     <a href="reseaux.html">Réseaux</a>
     <a href="#contact">Contact</a>
@@ -148,55 +147,6 @@
     </div>
   </section>
 
-  <section id="equipe" class="bloc equipe-bloc" aria-labelledby="titre-equipe">
-    <div class="equipe-tete">
-      <h2 id="titre-equipe" data-revele>Qui <span class="insec">sommes-nous&nbsp;?</span></h2>
-      <p class="equipe-chapo" data-revele>Deux étudiants en master à ESCP Business School. On a lancé DRIVE pour écouter des gens qui ont fait du chemin, et partager ce qu’ils racontent.</p>
-    </div>
-    <div class="membres">
-      <article class="membre" data-revele style="--i:0">
-        <a class="membre-carte" data-equipe="0" data-champ="linkedin" href="https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/" target="_blank" rel="noopener">
-          <span class="membre-photo">
-            <picture>
-              <source type="image/webp" srcset="assets/photos/lilian-400.webp 400w, assets/photos/lilian-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
-              <img src="assets/photos/lilian-800.jpg" alt="" loading="lazy" decoding="async" width="800" height="800">
-            </picture>
-          </span>
-          <div class="membre-texte">
-            <h3 class="membre-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h3>
-            <span class="membre-role" data-equipe="0" data-champ="role"></span>
-            <span class="membre-bio" data-equipe="0" data-champ="bio"></span>
-            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
-          </div>
-        </a>
-      </article>
-      <article class="membre" data-revele style="--i:1">
-        <a class="membre-carte" data-equipe="1" data-champ="linkedin" href="https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/" target="_blank" rel="noopener">
-          <span class="membre-photo">
-            <picture>
-              <source type="image/webp" srcset="assets/photos/raphael-400.webp 400w, assets/photos/raphael-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
-              <img src="assets/photos/raphael-800.jpg" alt="" loading="lazy" decoding="async" width="800" height="800">
-            </picture>
-          </span>
-          <div class="membre-texte">
-            <h3 class="membre-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h3>
-            <span class="membre-role" data-equipe="1" data-champ="role"></span>
-            <span class="membre-bio" data-equipe="1" data-champ="bio"></span>
-            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
-          </div>
-        </a>
-      </article>
-    </div>
-  </section>
-
-  <section id="thematiques" class="bloc sombre thematiques" aria-labelledby="titre-thematiques">
-    <div class="bloc-tete">
-      <h2 id="titre-thematiques" data-revele>Thématiques</h2>
-      <p class="bloc-chapo" data-revele>Les sujets changent avec la personne qui monte à l’arrière.</p>
-    </div>
-    <div id="univers" class="univers"></div>
-  </section>
-
   <!-- La voiture : une scène fixe. On clique sur une place pour entrer, puis on passe d'une place à l'autre -->
   <section id="voiture" class="trajet" aria-labelledby="titre-voiture">
     <div class="ecran" data-vue="exterieur">
@@ -249,46 +199,92 @@
     </div>
   </section>
 
-  <section id="episodes" class="bloc" aria-labelledby="titre-episodes">
-    <div class="bloc-tete">
-      <h2 id="titre-episodes" data-revele>Épisodes</h2>
-      <a class="lien-fleche" href="episodes.html">Tous les épisodes</a>
-    </div>
-    <div id="liste-episodes" class="episodes" data-max="3"></div>
-  </section>
-
-  <section class="bloc suite" aria-labelledby="titre-suite">
-    <h2 id="titre-suite" class="cache">Aller plus loin</h2>
+  <section id="decouvrir" class="bloc suite" aria-labelledby="titre-suite">
+    <div class="bloc-tete"><h2 id="titre-suite" data-revele>Pour aller plus loin</h2></div>
     <div class="suite-cartes">
-      <a class="suite-carte carte-3d" href="ressources.html" data-revele style="--i:0">
+      <a class="suite-carte suite-grande carte-3d" href="episodes.html" data-revele style="--i:0">
         <span class="suite-fond" aria-hidden="true">
           <picture>
-            <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:820px) 100vw, 50vw">
+            <source type="image/webp" srcset="assets/photos/route-600.webp 600w, assets/photos/route-900.webp 900w, assets/photos/route-1300.webp 1300w" sizes="(max-width:600px) 100vw, 66vw">
+            <img src="assets/photos/route-900.jpg" alt="" loading="lazy" decoding="async" width="900" height="1125">
+          </picture>
+        </span>
+        <span class="suite-texte">
+          <span class="suite-titre">Épisodes</span>
+          <span class="suite-phrase">Les conversations en entier, filmées le temps d’un trajet.</span>
+        </span>
+        <span class="suite-fleche" aria-hidden="true"></span>
+      </a>
+      <a class="suite-carte carte-3d" href="thematiques.html" data-revele style="--i:1">
+        <span class="suite-fond suite-mosaique" aria-hidden="true">
+          <img src="assets/photos/marches-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750">
+          <img src="assets/photos/ordinateur-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750">
+          <img src="assets/photos/equipe-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750">
+          <img src="assets/photos/billets-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750">
+          <img src="assets/photos/foule-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750">
+        </span>
+        <span class="suite-texte">
+          <span class="suite-titre">Thématiques</span>
+          <span class="suite-phrase">Finance, tech, entrepreneuriat, économie et société.</span>
+        </span>
+        <span class="suite-fleche" aria-hidden="true"></span>
+      </a>
+      <a class="suite-carte carte-3d" href="equipe.html" data-revele style="--i:0">
+        <span class="suite-fond suite-duo" aria-hidden="true">
+          <img src="assets/photos/lilian-400.webp" alt="" loading="lazy" decoding="async" width="400" height="400">
+          <img src="assets/photos/raphael-400.webp" alt="" loading="lazy" decoding="async" width="400" height="400">
+        </span>
+        <span class="suite-texte">
+          <span class="suite-titre">Qui sommes-<wbr>nous&nbsp;?</span>
+          <span class="suite-phrase">Lilian et Raphaël, deux étudiants en master à ESCP Business School.</span>
+        </span>
+        <span class="suite-fleche" aria-hidden="true"></span>
+      </a>
+      <a class="suite-carte carte-3d" href="ressources.html" data-revele style="--i:1">
+        <span class="suite-fond" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w" sizes="(max-width:600px) 100vw, 33vw">
             <img src="assets/photos/gratte-ciel-900.jpg" alt="" loading="lazy" decoding="async" width="900" height="1200">
           </picture>
         </span>
         <span class="suite-texte">
           <span class="suite-titre">Ressources</span>
-          <span class="suite-phrase">Des articles et un lexique pour comprendre les mots qu’on entend dans les épisodes.</span>
+          <span class="suite-phrase">Des articles et un lexique pour comprendre les mots des épisodes.</span>
         </span>
         <span class="suite-fleche" aria-hidden="true"></span>
       </a>
-      <a class="suite-carte carte-3d" href="reseaux.html" data-revele style="--i:1">
+      <a class="suite-carte carte-3d" href="reseaux.html" data-revele style="--i:2">
         <span class="suite-fond" aria-hidden="true">
           <picture>
-            <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w" sizes="(max-width:820px) 100vw, 50vw">
+            <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w" sizes="(max-width:600px) 100vw, 33vw">
             <img src="assets/photos/terre-nuit-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1065">
           </picture>
         </span>
         <span class="suite-texte">
           <span class="suite-titre">Réseaux</span>
-          <span class="suite-phrase">Les épisodes en entier sur YouTube, les extraits sur TikTok, Instagram et LinkedIn.</span>
+          <span class="suite-phrase">YouTube, TikTok, Instagram et LinkedIn.</span>
         </span>
         <span class="suite-fleche" aria-hidden="true"></span>
       </a>
     </div>
   </section>
 
+<!-- debut:reseaux -->
+  <section class="suivre" aria-labelledby="titre-suivre">
+    <div class="suivre-texte" data-revele>
+      <h2 id="titre-suivre" class="suivre-titre">Suivez DRIVE</h2>
+      <p>Les épisodes en entier sur YouTube, les extraits sur TikTok, Instagram et LinkedIn. <a class="lien-fleche" href="reseaux.html">Tous nos comptes</a></p>
+    </div>
+    <ul class="suivre-liens" data-revele style="--i:1">
+      <li><a class="suivre-lien" data-reseau="youtube"><img src="assets/logos/youtube-couleur.webp" alt="" width="435" height="320" loading="lazy" decoding="async"><span>YouTube</span></a></li>
+      <li><a class="suivre-lien" data-reseau="tiktok"><img src="assets/logos/tiktok-couleur.webp" alt="" width="310" height="320" loading="lazy" decoding="async"><span>TikTok</span></a></li>
+      <li><a class="suivre-lien" data-reseau="instagram"><img src="assets/logos/instagram-couleur.webp" alt="" width="310" height="320" loading="lazy" decoding="async"><span>Instagram</span></a></li>
+      <li><a class="suivre-lien" data-reseau="linkedin"><img src="assets/logos/linkedin-couleur.webp" alt="" width="309" height="320" loading="lazy" decoding="async"><span>LinkedIn</span></a></li>
+    </ul>
+  </section>
+<!-- fin:reseaux -->
+
+<!-- debut:contact -->
   <section id="contact" class="contact sombre" aria-labelledby="titre-contact">
     <div class="fond parallaxe" aria-hidden="true">
       <picture>
@@ -332,6 +328,7 @@
       </form>
     </div>
   </section>
+<!-- fin:contact -->
 </main>
 
 <!-- debut:pied -->
@@ -341,10 +338,10 @@
     <div class="pied-colonnes">
       <nav class="pied-col" aria-label="Pages du site">
         <span class="pied-titre">Le site</span>
-        <a href="#media">Le média</a>
-        <a href="#equipe">L’équipe</a>
-        <a href="#thematiques">Thématiques</a>
+        <a href="./">Accueil</a>
         <a href="episodes.html">Épisodes</a>
+        <a href="thematiques.html">Thématiques</a>
+        <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
         <a href="ressources.html">Ressources</a>
         <a href="reseaux.html">Réseaux</a>
         <a href="#contact">Contact</a>
@@ -361,20 +358,6 @@
   </div>
 </footer>
 <!-- fin:pied -->
-
-<dialog class="lecteur" id="lecteur" aria-labelledby="lecteur-titre">
-  <div class="lecteur-boite">
-    <button class="lecteur-fermer" type="button" aria-label="Fermer la vidéo"><span></span><span></span></button>
-    <div class="lecteur-video"></div>
-    <div class="lecteur-infos">
-      <div>
-        <p class="lecteur-titre" id="lecteur-titre"></p>
-        <p class="lecteur-invite"></p>
-      </div>
-      <a class="lien-fleche lecteur-lien" href="#" target="_blank" rel="noopener">Voir sur YouTube</a>
-    </div>
-  </div>
-</dialog>
 
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="contenu.js"></script>

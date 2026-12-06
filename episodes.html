@@ -34,26 +34,25 @@
     <img class="marque-d" src="assets/logos/d-2d.svg" alt="DRIVE" width="53" height="40">
   </a>
   <nav class="nav" aria-label="Navigation principale">
-    <a href="./#media">Le média</a>
-    <a href="./#equipe">L’équipe</a>
-    <a href="./#thematiques">Thématiques</a>
     <a href="episodes.html" aria-current="page">Épisodes</a>
+    <a href="thematiques.html">Thématiques</a>
+    <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
     <a href="ressources.html">Ressources</a>
     <a href="reseaux.html">Réseaux</a>
   </nav>
-  <a class="bouton bouton-or petit barre-contact" href="./#contact">Contact</a>
+  <a class="bouton bouton-or petit barre-contact" href="#contact">Contact</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
 </header>
 
 <div class="menu" id="menu" hidden>
   <nav class="menu-liens" aria-label="Menu">
-    <a href="./#media">Le média</a>
-    <a href="./#equipe">L’équipe</a>
-    <a href="./#thematiques">Thématiques</a>
+    <a href="./">Accueil</a>
     <a href="episodes.html" aria-current="page">Épisodes</a>
+    <a href="thematiques.html">Thématiques</a>
+    <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
     <a href="ressources.html">Ressources</a>
     <a href="reseaux.html">Réseaux</a>
-    <a href="./#contact">Contact</a>
+    <a href="#contact">Contact</a>
   </nav>
   <a class="menu-mail" data-lien="email" data-texte href="#"></a>
 </div>
@@ -66,7 +65,7 @@
       <p class="page-chapo" data-revele style="--i:1">Des conversations en entier, filmées le temps d’un trajet. On les regarde ici, sans quitter le site, ou sur YouTube.</p>
       <div class="actions" data-revele style="--i:2">
         <a class="bouton bouton-marine" data-lien="youtube" href="#">S’abonner sur YouTube</a>
-        <a class="bouton bouton-ligne" href="./#contact" data-objet="Proposer un invité">Proposer un invité</a>
+        <a class="bouton bouton-ligne" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>
       </div>
     </div>
     <div class="page-3d" data-objet3d="lecture" aria-hidden="true">
@@ -83,26 +82,66 @@
     </div>
   </section>
 
-  <section class="appel sombre" aria-labelledby="titre-appel">
+<!-- debut:reseaux -->
+  <section class="suivre" aria-labelledby="titre-suivre">
+    <div class="suivre-texte" data-revele>
+      <h2 id="titre-suivre" class="suivre-titre">Suivez DRIVE</h2>
+      <p>Les épisodes en entier sur YouTube, les extraits sur TikTok, Instagram et LinkedIn. <a class="lien-fleche" href="reseaux.html">Tous nos comptes</a></p>
+    </div>
+    <ul class="suivre-liens" data-revele style="--i:1">
+      <li><a class="suivre-lien" data-reseau="youtube"><img src="assets/logos/youtube-couleur.webp" alt="" width="435" height="320" loading="lazy" decoding="async"><span>YouTube</span></a></li>
+      <li><a class="suivre-lien" data-reseau="tiktok"><img src="assets/logos/tiktok-couleur.webp" alt="" width="310" height="320" loading="lazy" decoding="async"><span>TikTok</span></a></li>
+      <li><a class="suivre-lien" data-reseau="instagram"><img src="assets/logos/instagram-couleur.webp" alt="" width="310" height="320" loading="lazy" decoding="async"><span>Instagram</span></a></li>
+      <li><a class="suivre-lien" data-reseau="linkedin"><img src="assets/logos/linkedin-couleur.webp" alt="" width="309" height="320" loading="lazy" decoding="async"><span>LinkedIn</span></a></li>
+    </ul>
+  </section>
+<!-- fin:reseaux -->
+
+<!-- debut:contact -->
+  <section id="contact" class="contact sombre" aria-labelledby="titre-contact">
     <div class="fond parallaxe" aria-hidden="true">
       <picture>
         <source type="image/webp" srcset="assets/photos/arriere-960.webp 960w, assets/photos/arriere-1600.webp 1600w, assets/photos/arriere-2400.webp 2400w" sizes="100vw">
         <img src="assets/photos/arriere-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1015">
       </picture>
     </div>
-    <div class="appel-contenu">
-      <div class="appel-gauche">
-        <h2 id="titre-appel" class="appel-titre" data-revele>Vous connaissez<br><span class="or">la bonne personne&nbsp;?</span></h2>
-      </div>
-      <div class="appel-droite" data-revele style="--i:1">
-        <p>Quelqu’un dont le parcours mérite un trajet&nbsp;? Présentez-nous cette personne, ou proposez-vous directement.</p>
-        <div class="actions">
-          <a class="bouton bouton-or" href="./#contact" data-objet="Proposer un invité">Proposer un invité</a>
-          <a class="bouton bouton-clair" href="./#contact" data-objet="Être invité">Être invité</a>
+    <div class="contact-grille">
+      <div class="contact-gauche">
+        <h2 id="titre-contact" class="contact-titre" data-revele>Vous souhaitez<br><span class="or">monter à&nbsp;l’arrière&nbsp;?</span></h2>
+        <p class="contact-texte" data-revele>Pour être invité, nous recommander quelqu’un, proposer un partenariat ou simplement poser une question, écrivez-nous. On vous répond vite.</p>
+        <div class="contact-mail" data-revele>
+          <span class="contact-mail-titre">Notre adresse</span>
+          <a class="contact-mail-lien" data-lien="email" data-sujet="Contact DRIVE" data-texte href="#"></a>
+          <button class="copier" type="button" data-copier>Copier l’adresse</button>
         </div>
       </div>
+      <form id="form-contact" class="form" novalidate data-revele>
+        <fieldset class="choix">
+          <legend>Vous souhaitez</legend>
+          <label><input type="radio" name="objet" value="Être invité" checked><span>Être invité</span></label>
+          <label><input type="radio" name="objet" value="Proposer un invité"><span>Proposer un invité</span></label>
+          <label><input type="radio" name="objet" value="Partenariat"><span>Un partenariat</span></label>
+          <label><input type="radio" name="objet" value="Presse"><span>Presse</span></label>
+          <label><input type="radio" name="objet" value="Autre"><span>Autre</span></label>
+        </fieldset>
+        <div class="champs-duo">
+          <label class="champ"><span>Prénom et nom</span><input name="nom" autocomplete="name" required></label>
+          <label class="champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <div class="champs-duo">
+          <label class="champ"><span data-libelle="fonction">Entreprise et fonction</span><input name="fonction" autocomplete="organization-title" placeholder="Ex. trader, fondatrice, chercheur"></label>
+          <label class="champ"><span data-libelle="domaine">Votre domaine</span>
+            <select name="domaine" id="champ-domaine"><option value="">Choisir</option></select>
+          </label>
+        </div>
+        <label class="champ"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+        <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="bouton bouton-or" type="submit">Envoyer</button>
+        <p class="form-etat" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
+<!-- fin:contact -->
 </main>
 
 <!-- debut:pied -->
@@ -112,13 +151,13 @@
     <div class="pied-colonnes">
       <nav class="pied-col" aria-label="Pages du site">
         <span class="pied-titre">Le site</span>
-        <a href="./#media">Le média</a>
-        <a href="./#equipe">L’équipe</a>
-        <a href="./#thematiques">Thématiques</a>
+        <a href="./">Accueil</a>
         <a href="episodes.html" aria-current="page">Épisodes</a>
+        <a href="thematiques.html">Thématiques</a>
+        <a href="equipe.html">Qui sommes-nous&nbsp;?</a>
         <a href="ressources.html">Ressources</a>
         <a href="reseaux.html">Réseaux</a>
-        <a href="./#contact">Contact</a>
+        <a href="#contact">Contact</a>
       </nav>
       <nav class="pied-col" id="pied-liens" aria-label="Nos réseaux">
         <span class="pied-titre">Nous suivre</span>

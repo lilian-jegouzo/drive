@@ -28,14 +28,16 @@ Depuis le navigateur : ouvrir `contenu.js` sur GitHub, cliquer sur le crayon, mo
 
 ## Menu et pied de page
 
-La barre du haut, le menu du téléphone et le pied de page sont les mêmes sur toutes les pages. Pour changer un lien, il faut le changer dans chaque page (repères `debut:barre` et `debut:pied`).
+La barre du haut (avec ses onglets), le menu du téléphone, le pied de page, la bande « Suivez DRIVE » et la section contact « Vous souhaitez monter à l’arrière ? » sont les mêmes sur toutes les pages. Ils sont recopiés dans chaque page entre des repères (`debut:barre`, `debut:pied`, `debut:reseaux`, `debut:contact`) : pour changer un lien, il faut le changer dans chaque page.
 
 ## Fichiers
 
-- `index.html` : la page d'accueil, à faire défiler (le média, le format, l'équipe, les thématiques, la voiture, les derniers épisodes, des liens vers Ressources et Réseaux, le contact)
+- `index.html` : la page d'accueil, à faire défiler (le DRIVE 3D, le média, le format, la voiture, puis cinq cartes vers les autres pages)
+- `thematiques.html` : les cinq thématiques
+- `equipe.html` : Qui sommes-nous ?
 - `episodes.html` : tous les épisodes, avec les filtres par thématique et les invités
 - `ressources.html` : les articles et le lexique
-- `reseaux.html` : les comptes YouTube, TikTok, Instagram, LinkedIn, et les derniers extraits
+- `reseaux.html` : une grande carte par réseau (YouTube, TikTok, Instagram, LinkedIn) et les derniers extraits
 - `articles/` : une page par article
 - `mentions-legales.html`, `404.html` : mentions légales et page introuvable
 - `sitemap.xml`, `robots.txt`, `site.webmanifest` : référencement et icônes
@@ -44,6 +46,6 @@ La barre du haut, le menu du téléphone et le pied de page sont les mêmes sur 
 - `hero3d.js` : le mot DRIVE en 3D (Three.js, police Archivo Expanded Black, penché à 12,4°)
 - `voiture.js` : la voiture 3D pilotée par le défilement (chargée quand on s'en approche)
 - `reseaux3d.js` : les logos des réseaux en 3D (laqués, couleurs d'origine)
-- `page3d.js` : l'objet 3D du haut des pages Épisodes (écran et bouton de lecture), Ressources (fiches) et Réseaux (logos) ; une image fixe (`assets/photos/objet-*.webp`) le remplace si la 3D ne démarre pas
+- `page3d.js` : l'objet 3D du haut des pages Épisodes (écran et bouton de lecture), Thématiques (poteau indicateur), Ressources (fiches) et Réseaux (téléphone) ; une image fixe (`assets/photos/objet-*.webp`) le remplace si la 3D ne démarre pas
 - `assets/photos/` : les photos (Unsplash, libres de droits), en WebP et JPEG à plusieurs tailles
 - `assets/` : logo, favicon, image de partage, glyphes 3D, modèle de la voiture, Three.js

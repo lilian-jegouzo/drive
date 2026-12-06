@@ -1,8 +1,10 @@
-/* DRIVE · l'objet 3D du haut des pages Épisodes, Ressources et Réseaux.
+/* DRIVE · l'objet 3D du haut des pages secondaires.
    Même studio et mêmes laques que les logos des réseaux : bleu nuit, or et blanc, rien de noir.
-     lecture : un écran bleu nuit et, devant lui, le bouton de lecture doré des épisodes.
-     fiches  : trois fiches du lexique, ouvertes en éventail.
-     reseaux : les quatre logos des réseaux, qui flottent ensemble.
+     lecture   : un écran bleu nuit et, devant lui, le bouton de lecture doré des épisodes (Épisodes).
+     fiches    : trois fiches du lexique, ouvertes en éventail (Ressources).
+     panneau   : un poteau indicateur, une flèche par thématique (Thématiques).
+     telephone : un téléphone qui joue une vidéo courte, un cœur et une bulle qui en sortent (Réseaux).
+     reseaux   : les quatre logos des réseaux, qui flottent ensemble (en réserve).
    L'objet se tourne vers la souris, se laisse tourner au glisser, et ne calcule rien hors de l'écran.
    Tant que la 3D n'est pas prête (ou si elle ne démarre pas), une image fixe de l'objet reste affichée. */
 import * as THREE from 'three';
@@ -44,6 +46,51 @@ function triangle(t, r){
   s.closePath();
   return s;
 }
+// Polygone aux coins arrondis (points dans l'ordre du contour)
+function polygone(P, r){
+  const s = new THREE.Shape();
+  P.forEach((p, i) => {
+    const avant = P[(i + P.length - 1) % P.length], apres = P[(i + 1) % P.length];
+    const k = Math.min(r, p.distanceTo(avant) / 2.2, p.distanceTo(apres) / 2.2);
+    const a = p.clone().add(avant.clone().sub(p).setLength(k)), b = p.clone().add(apres.clone().sub(p).setLength(k));
+    if (i === 0) s.moveTo(a.x, a.y); else s.lineTo(a.x, a.y);
+    s.quadraticCurveTo(p.x, p.y, b.x, b.y);
+  });
+  s.closePath();
+  return s;
+}
+// Cœur : deux lobes ronds et une pointe arrondie en bas (une pointe vive abîme les bords arrondis)
+function coeur(k){
+  const R = .52 * k, a = .46 * k, yc = Math.sqrt(R * R - a * a), T = new THREE.Vector2(0, -1.02 * k), rt = .16 * k;
+  const tangente = c => {
+    const v = T.clone().sub(c), al = Math.acos(R / v.length()), u = v.normalize();
+    const p1 = c.clone().add(u.clone().rotateAround(new THREE.Vector2(), al).multiplyScalar(R));
+    const p2 = c.clone().add(u.clone().rotateAround(new THREE.Vector2(), -al).multiplyScalar(R));
+    return Math.abs(p1.x) > Math.abs(p2.x) ? p1 : p2;
+  };
+  const Cd = new THREE.Vector2(a, 0), Cg = new THREE.Vector2(-a, 0), td = tangente(Cd), tg = tangente(Cg);
+  const angle = (p, c) => Math.atan2(p.y - c.y, p.x - c.x);
+  const s = new THREE.Shape();
+  s.moveTo(0, yc);
+  s.absarc(a, 0, R, angle(new THREE.Vector2(0, yc), Cd), angle(td, Cd), true);
+  const p1 = T.clone().add(td.clone().sub(T).setLength(rt)), p2 = T.clone().add(tg.clone().sub(T).setLength(rt));
+  s.lineTo(p1.x, p1.y); s.quadraticCurveTo(T.x, T.y, p2.x, p2.y); s.lineTo(tg.x, tg.y);
+  s.absarc(-a, 0, R, angle(tg, Cg), angle(new THREE.Vector2(0, yc), Cg), true);
+  return s;
+}
+// Bulle de discussion : rectangle arrondi et petite queue en bas à gauche
+function bulle(w, h, r){
+  const x = -w / 2, y = -h / 2, s = new THREE.Shape();
+  s.moveTo(x + r, y); s.lineTo(x + w * .24, y); s.lineTo(x + w * .12, y - h * .36); s.lineTo(x + w * .46, y);
+  s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+// Texture dessinée dans un canvas
+function texture(c){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+
 // Contour sans points en double : un segment de longueur nulle fait des pointes dans les arrondis
 function epurer(points){
   const r = [];
@@ -151,6 +198,127 @@ function fiches(){
     }};
 }
 
+// Le cœur dessiné à plat (canvas), pour les icônes de l'écran
+function coeurPlat(x, cx, cy, k){
+  x.beginPath();
+  for (let i = 0; i <= 64; i++){
+    const a = i / 64 * Math.PI * 2;
+    const px = cx + 16 * Math.pow(Math.sin(a), 3) / 16 * k, py = cy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + 2.5) / 16 * k;
+    if (i) x.lineTo(px, py); else x.moveTo(px, py);
+  }
+  x.closePath();
+}
+
+function telephone(){
+  const groupe = new THREE.Group(), W = 1.72, H = 3.36;
+  const corps = new THREE.Group(); groupe.add(corps);
+  corps.add(new THREE.Mesh(relief(rectangle(W, H, .28), .16, .05), laque(MARINE)));
+  // l'écran : une vidéo verticale, avec ses repères habituels (barres, icônes, légende)
+  const c = document.createElement('canvas'); c.width = 520; c.height = 1040;
+  const x = c.getContext('2d');
+  let g = x.createLinearGradient(0, 0, 0, 1040);
+  g.addColorStop(0, '#2A4F9C'); g.addColorStop(.5, '#14306A'); g.addColorStop(1, '#0A1631');
+  x.fillStyle = g; x.fillRect(0, 0, 520, 1040);
+  g = x.createRadialGradient(330, 360, 10, 300, 400, 420);
+  g.addColorStop(0, 'rgba(255,210,122,.30)'); g.addColorStop(1, 'rgba(255,210,122,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 520, 1040);
+  const barre = (bx, by, bw, bh, couleur) => { x.fillStyle = couleur; x.beginPath(); x.roundRect(bx, by, bw, bh, bh / 2); x.fill(); };
+  [0, 1, 2].forEach(i => barre(40 + i * 150, 96, 136, 8, i ? 'rgba(255,255,255,.35)' : OR));
+  // bouton de lecture au centre
+  x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(260, 470, 84, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#FFFFFF'; x.beginPath(); x.moveTo(236, 430); x.lineTo(236, 510); x.lineTo(302, 470); x.closePath(); x.fill();
+  // colonne d'icônes à droite : cœur, bulle, partage
+  x.fillStyle = '#FFFFFF'; coeurPlat(x, 456, 640, 34); x.fill();
+  x.beginPath(); x.roundRect(424, 712, 64, 48, 16); x.fill(); x.beginPath(); x.moveTo(434, 754); x.lineTo(430, 776); x.lineTo(452, 758); x.fill();
+  x.beginPath(); x.moveTo(424, 846); x.lineTo(488, 818); x.lineTo(464, 878); x.lineTo(456, 850); x.closePath(); x.fill();
+  // légende en bas : avatar doré, nom, deux lignes
+  x.fillStyle = OR; x.beginPath(); x.arc(66, 850, 26, 0, Math.PI * 2); x.fill();
+  barre(106, 838, 150, 22, 'rgba(255,255,255,.95)');
+  barre(40, 900, 330, 14, 'rgba(255,255,255,.55)');
+  barre(40, 930, 250, 14, 'rgba(255,255,255,.55)');
+  barre(40, 986, 440, 6, 'rgba(255,255,255,.25)'); barre(40, 986, 170, 6, OR);
+  const Wd = W - .16, Hd = H - .16;
+  const dalleGeo = new THREE.ShapeGeometry(rectangle(Wd, Hd, .2), 24);
+  const pos = dalleGeo.attributes.position, uv = dalleGeo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / Wd + .5, pos.getY(i) / Hd + .5);
+  const dalle = new THREE.Mesh(dalleGeo, new THREE.MeshPhysicalMaterial({map:texture(c), roughness:.12, clearcoat:1, clearcoatRoughness:.02}));
+  dalle.position.z = avant(.16, .05) + .002; corps.add(dalle);
+  const ilot = new THREE.Mesh(relief(rectangle(.46, .13, .065), .02, .01), laque('#081226'));
+  ilot.position.set(0, Hd / 2 - .14, dalle.position.z + .012); corps.add(ilot);
+  // un cœur doré et une bulle blanche sortent de l'écran
+  const coeurD = new THREE.Group(); coeurD.position.set(1.08, .98, .6); groupe.add(coeurD);
+  coeurD.add(new THREE.Mesh(relief(coeur(.46), .2, .07), laque(OR)));
+  const bulleB = new THREE.Group(); bulleB.position.set(-1.16, .42, .42); groupe.add(bulleB);
+  bulleB.add(new THREE.Mesh(relief(bulle(1.02, .64, .2), .14, .05), laque(BLANC, {roughness:.38})));
+  [-.24, 0, .24].forEach(px => { const p = new THREE.Mesh(relief(disque(.065), .03, .012), laque(MARINE)); p.position.set(px, .02, avant(.14, .05) + .012); bulleB.add(p); });
+  groupe.rotation.set(.08, -.3, 0);
+  return {groupe, taille:[3.9, 3.7], sol:-1.86, ombreTaille:[2.8, .85],
+    anime(t, e, s){
+      corps.scale.setScalar(.82 + .18 * e(0)); corps.rotation.y = (1 - e(0)) * -1.1;
+      const battement = fige ? 0 : Math.pow(Math.max(0, Math.sin(t * 2.2)), 12) * .07;
+      coeurD.scale.setScalar(Math.max(.001, e(.35)) * (1 + battement));
+      coeurD.position.y = .98 + (fige ? 0 : Math.sin(t * 1.2) * .06) + s.dessus * .1;
+      coeurD.rotation.y = s.x * .3 + (fige ? 0 : Math.sin(t * .7) * .12); coeurD.rotation.x = -s.y * .2;
+      bulleB.scale.setScalar(Math.max(.001, e(.5)));
+      bulleB.position.y = .42 + (fige ? 0 : Math.sin(t * 1.1 + 2) * .05) + s.dessus * .08;
+      bulleB.rotation.y = s.x * .25 + .12; bulleB.rotation.x = -s.y * .15;
+    }};
+}
+
+// Le poteau indicateur : une flèche bleu nuit par thématique, à gauche puis à droite, même taille de texte pour toutes
+async function panneau(){
+  const noms = ((window.DRIVE && window.DRIVE.themes) || []).map(t => t && t.nom).filter(Boolean).slice(0, 6);
+  if (!noms.length) noms.push('Finance', 'Tech', 'Entreprendre', 'Économie', 'Société');
+  try { await document.fonts.load('900 100px Archivo'); } catch (e) {}
+  const PX = 600, h = .5, pointe = .3, marge = .24, taillePolice = 104;
+  const mesure = document.createElement('canvas').getContext('2d');
+  const police = ctx => { ctx.font = '900 ' + taillePolice + 'px Archivo, sans-serif'; if ('fontStretch' in ctx) ctx.fontStretch = 'expanded'; };
+  police(mesure);
+  const hautCap = mesure.measureText('H').actualBoundingBoxAscent || taillePolice * .72;
+  const groupe = new THREE.Group(), haut = 4.2, ecart = .64, y0 = 1.32;
+  const poteau = new THREE.Group(); groupe.add(poteau);
+  const mat = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, haut, 40), laque(BLANC, {roughness:.36}));
+  poteau.add(mat);
+  const tete = new THREE.Mesh(new THREE.SphereGeometry(.15, 40, 24), laque(OR)); tete.position.y = haut / 2 + .1; poteau.add(tete);
+  const socle = new THREE.Mesh(new THREE.CylinderGeometry(.34, .38, .1, 48), laque(OR)); socle.position.y = -haut / 2 + .05; poteau.add(socle);
+  const fleches = noms.map((nom, i) => {
+    const cote = i % 2 ? -1 : 1, texte = nom.toUpperCase();
+    const lt = mesure.measureText(texte).width / PX;
+    const w = lt + marge * 2 + pointe, rect = w - pointe;
+    const P = [[0, -h / 2], [rect, -h / 2], [w, 0], [rect, h / 2], [0, h / 2]].map(([px, py]) => new THREE.Vector2(px * cote, py));
+    const pivot = new THREE.Group(); pivot.position.y = y0 - i * ecart; groupe.add(pivot);
+    const plaque = new THREE.Group(); pivot.add(plaque);
+    plaque.add(new THREE.Mesh(relief(polygone(P, .07), .09, .028), laque(MARINE)));
+    // le nom, sur les deux faces
+    const c = document.createElement('canvas'); c.width = Math.ceil(rect * PX); c.height = Math.ceil(h * PX);
+    const x = c.getContext('2d'); police(x); x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillText(texte, c.width / 2 + (cote > 0 ? .02 : -.02) * PX, c.height / 2 + hautCap / 2);
+    const matTexte = new THREE.MeshBasicMaterial({map:texture(c), transparent:true, toneMapped:false, depthWrite:false});
+    const plan = new THREE.PlaneGeometry(rect, h);
+    [1, -1].forEach(face => {
+      const m = new THREE.Mesh(plan, matTexte); m.position.set(cote * rect / 2, 0, face * (avant(.09, .028) + .003));
+      if (face < 0) m.rotation.y = Math.PI; plaque.add(m);
+    });
+    const bague = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .12, 40), laque(OR)); bague.position.y = pivot.position.y; poteau.add(bague);
+    pivot.userData = {cote, i, w, base:cote * (-.16 + (i % 3) * .07)};
+    return pivot;
+  });
+  // le poteau n'est pas au centre : les flèches de droite et de gauche n'ont pas la même longueur
+  const long = cote => Math.max(0, ...fleches.filter(p => p.userData.cote === cote).map(p => p.userData.w));
+  const droite = long(1), gauche = long(-1);
+  groupe.position.set(-(droite - gauche) / 2 * .92, .05, 0);
+  groupe.rotation.set(.06, -.22, 0);
+  return {groupe, taille:[Math.max(4.4, droite + gauche + .5), 4.7], sol:-2.08, ombreTaille:[2.6, .9],
+    anime(t, e, s){
+      poteau.scale.set(1, Math.max(.001, e(0)), 1);
+      fleches.forEach(p => {
+        const {cote, i, base} = p.userData, k = e(.2 + .1 * i);
+        p.scale.setScalar(Math.max(.001, Math.min(1, k * 1.3)));
+        p.rotation.y = base * (1 + s.dessus * .8) + (1 - k) * cote * 1.4 + s.x * .22 * cote + (fige ? 0 : Math.sin(t * .7 + i * 1.3) * .045);
+      });
+    }};
+}
+
 async function reseaux(){
   const formes = await (await fetch('assets/logos/reseaux-formes.json')).json();
   const groupe = new THREE.Group();
@@ -181,7 +349,7 @@ async function demarrer(){
   renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, fin ? 1.5 : 1), 2));
   const scene = new THREE.Scene();
   const balayage = eclairer(scene, studio(renderer));
-  const objet = quoi === 'fiches' ? fiches() : quoi === 'reseaux' ? await reseaux() : lecture();
+  const objet = quoi === 'fiches' ? fiches() : quoi === 'telephone' ? telephone() : quoi === 'panneau' ? await panneau() : quoi === 'reseaux' ? await reseaux() : lecture();
   const tourne = new THREE.Group(); tourne.add(objet.groupe); scene.add(tourne);
   const sol = ombre(objet.ombreTaille[0], objet.ombreTaille[1], .2); sol.position.y = objet.sol; scene.add(sol);
   boite.appendChild(canvas);

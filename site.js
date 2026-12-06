@@ -9,9 +9,9 @@
   var mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   var date = function(s){if(!s)return '';var p=s.split('-');return (+p[2])+' '+mois[+p[1]-1]+' '+p[0];};
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Depuis une autre page, les ancres de l'accueil (#contact...) passent par ce chemin
+  // Le formulaire est en bas de presque chaque page ; sinon, on renvoie vers celui de l'accueil
   var accueil = document.body.getAttribute('data-accueil') || '';
-  var contact = accueil + '#contact';
+  var contact = document.getElementById('contact') ? '#contact' : accueil + '#contact';
   var survolFin = matchMedia('(hover: hover) and (pointer: fine)').matches;
   // une photo en WebP (plusieurs tailles) avec une version JPEG de repli
   var photo = function(nom, tailles, sizes, alt, cls){
@@ -53,7 +53,7 @@
   $$('[data-reseau]').forEach(function(a){
     var u = urlDe(a.dataset.reseau);
     var etat = a.querySelector('.reseau-etat');
-    if(u){ a.href = u; a.target = '_blank'; a.rel = 'noopener'; if(etat) etat.textContent = 'Nous suivre'; }
+    if(u){ a.href = u; a.target = '_blank'; a.rel = 'noopener'; if(etat) etat.textContent = etat.getAttribute('data-verbe') || 'Nous suivre'; }
   });
   var noms = {youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',linkedin:'LinkedIn'};
   var pied = $('#pied-liens');
