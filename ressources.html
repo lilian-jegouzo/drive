@@ -59,17 +59,32 @@
 <!-- fin:barre -->
 
 <main id="contenu">
-  <section class="page-tete" aria-labelledby="titre">
-    <div class="page-tete-texte">
+  <section class="tete tete-split" aria-labelledby="titre">
+    <div class="tete-texte">
       <h1 id="titre" class="page-titre" data-revele>Ressources</h1>
       <p class="page-chapo" data-revele style="--i:1">Des articles pour mieux connaître les métiers qu’on croise dans DRIVE, et un lexique pour les mots techniques des épisodes.</p>
-      <div class="actions" data-revele style="--i:2">
-        <a class="bouton bouton-marine" href="#articles">Les articles</a>
-        <a class="bouton bouton-ligne" href="#lexique">Le lexique</a>
-      </div>
     </div>
-    <div class="page-3d" data-objet3d="fiches" aria-hidden="true">
-      <img class="page-3d-affiche" src="assets/photos/objet-fiches.webp" alt="" width="900" height="900" decoding="async">
+    <div class="entrees">
+      <a class="entree" href="#articles">
+        <span class="entree-image" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:900px) 100vw, 50vw">
+            <img src="assets/photos/gratte-ciel-900.jpg" alt="" decoding="async" width="900" height="1200" style="view-transition-name:vt-ressources">
+          </picture>
+        </span>
+        <span class="entree-texte"><span class="entree-titre">Articles</span><span class="entree-info" data-info="articles">Les métiers, expliqués simplement</span></span>
+        <span class="entree-fleche" aria-hidden="true"></span>
+      </a>
+      <a class="entree" href="#lexique">
+        <span class="entree-image" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/lex-finance-600.webp 600w, assets/photos/lex-finance-1200.webp 1200w" sizes="(max-width:900px) 100vw, 50vw">
+            <img src="assets/photos/lex-finance-1200.jpg" alt="" decoding="async" width="1200" height="675">
+          </picture>
+        </span>
+        <span class="entree-texte"><span class="entree-titre">Lexique</span><span class="entree-info" data-info="lexique">Les mots des épisodes</span></span>
+        <span class="entree-fleche" aria-hidden="true"></span>
+      </a>
     </div>
   </section>
 
@@ -79,28 +94,24 @@
     <div id="liste-articles" class="articles"></div>
   </section>
 
-  <section id="lexique" class="bloc" aria-labelledby="titre-lexique">
-    <div class="bloc-tete">
-      <h2 id="titre-lexique" data-revele>Lexique</h2>
-      <p class="bloc-chapo" data-revele>Les mots techniques qu’on entend dans les épisodes, avec une définition courte.</p>
-    </div>
-    <div class="ressources">
-      <figure class="ressources-photo" data-revele>
-        <picture>
-          <source type="image/webp" srcset="assets/photos/gratte-ciel-600.webp 600w, assets/photos/gratte-ciel-900.webp 900w, assets/photos/gratte-ciel-1300.webp 1300w" sizes="(max-width:900px) 100vw, 40vw">
-          <img src="assets/photos/gratte-ciel-900.jpg" alt="Des tours de bureaux vues d’en bas" loading="lazy" decoding="async" width="900" height="1200">
-        </picture>
-      </figure>
-      <div class="ressources-texte">
-        <label class="recherche">
+  <section id="lexique" class="lexique-bloc" aria-labelledby="titre-lexique">
+    <div class="lexique-fonds" aria-hidden="true"></div>
+    <div class="lexique-tete">
+      <div>
+        <h2 id="titre-lexique" data-revele>Lexique</h2>
+        <p class="bloc-chapo" data-revele style="--i:1">Les mots qu’on entend dans les épisodes, expliqués en une phrase.</p>
+      </div>
+      <div class="lexique-outils" data-revele style="--i:2">
+        <label class="recherche recherche-sombre">
           <span class="cache">Chercher un mot dans le lexique</span>
           <input type="search" id="recherche-lexique" placeholder="Chercher un mot" autocomplete="off" spellcheck="false">
         </label>
-        <div class="filtres lexique-onglets" role="group" aria-label="Choisir le lexique d’une thématique" hidden></div>
-        <dl class="lexique" id="liste-lexique"></dl>
-        <p class="lexique-vide" role="status" aria-live="polite"></p>
+        <button type="button" class="hasard" hidden>Un mot au hasard</button>
       </div>
     </div>
+    <div class="lex-themes" role="group" aria-label="Choisir une thématique" hidden></div>
+    <p class="lexique-vide" role="status" aria-live="polite"></p>
+    <dl class="mots" id="liste-lexique"></dl>
   </section>
 
 <!-- debut:reseaux -->
@@ -193,9 +204,7 @@
 </footer>
 <!-- fin:pied -->
 
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="contenu.js"></script>
 <script src="site.js"></script>
-<script type="module" src="page3d.js"></script>
 </body>
 </html>

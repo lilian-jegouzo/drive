@@ -59,45 +59,37 @@
 <!-- fin:barre -->
 
 <main id="contenu">
-  <section class="page-tete page-equipe" aria-labelledby="titre">
-    <div class="page-tete-texte">
+  <section class="tete tete-split tete-equipe" aria-labelledby="titre">
+    <div class="tete-texte">
       <h1 id="titre" class="page-titre" data-revele>Qui <span class="insec">sommes-nous&nbsp;?</span></h1>
       <p class="page-chapo" data-revele style="--i:1">Deux étudiants en master à ESCP Business School. On a lancé DRIVE pour écouter des gens qui ont fait du chemin, et partager ce qu’ils racontent.</p>
-      <p class="page-chapo page-chapo-suite" data-revele style="--i:2">Lilian conduit, Raphaël mène l’interview depuis la banquette arrière. Cliquez sur une carte pour ouvrir son profil LinkedIn.</p>
+      <p class="page-chapo page-chapo-suite" data-revele style="--i:2">Lilian conduit, Raphaël mène l’interview depuis la banquette arrière. Cliquez sur un portrait pour ouvrir son profil LinkedIn.</p>
     </div>
-    <div class="membres">
-      <article class="membre" data-revele style="--i:0">
-        <a class="membre-carte" data-equipe="0" data-champ="linkedin" href="https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/" target="_blank" rel="noopener">
-          <span class="membre-photo">
-            <picture>
-              <source type="image/webp" srcset="assets/photos/lilian-400.webp 400w, assets/photos/lilian-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
-              <img src="assets/photos/lilian-800.jpg" alt="" decoding="async" width="800" height="800">
-            </picture>
-          </span>
-          <div class="membre-texte">
-            <h2 class="membre-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h2>
-            <span class="membre-role" data-equipe="0" data-champ="role"></span>
-            <span class="membre-bio" data-equipe="0" data-champ="bio"></span>
-            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
-          </div>
-        </a>
-      </article>
-      <article class="membre" data-revele style="--i:1">
-        <a class="membre-carte" data-equipe="1" data-champ="linkedin" href="https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/" target="_blank" rel="noopener">
-          <span class="membre-photo">
-            <picture>
-              <source type="image/webp" srcset="assets/photos/raphael-400.webp 400w, assets/photos/raphael-800.webp 800w" sizes="(max-width:560px) 220px, 270px">
-              <img src="assets/photos/raphael-800.jpg" alt="" decoding="async" width="800" height="800">
-            </picture>
-          </span>
-          <div class="membre-texte">
-            <h2 class="membre-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h2>
-            <span class="membre-role" data-equipe="1" data-champ="role"></span>
-            <span class="membre-bio" data-equipe="1" data-champ="bio"></span>
-            <span class="membre-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
-          </div>
-        </a>
-      </article>
+    <div class="portraits">
+      <a class="portrait" data-equipe="0" data-champ="linkedin" href="https://www.linkedin.com/in/lilian-j%C3%A9gouzo-9197ab2bb/" target="_blank" rel="noopener">
+        <span class="portrait-photo">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/lilian-400.webp 400w, assets/photos/lilian-800.webp 800w" sizes="(max-width:520px) 100vw, (max-width:900px) 50vw, 26vw">
+            <img src="assets/photos/lilian-800.jpg" alt="" decoding="async" width="800" height="800" style="view-transition-name:vt-lilian">
+          </picture>
+        </span>
+        <h2 class="portrait-nom" data-equipe="0" data-champ="nom">Lilian Jégouzo</h2>
+        <span class="portrait-role" data-equipe="0" data-champ="role"></span>
+        <span class="portrait-bio" data-equipe="0" data-champ="bio"></span>
+        <span class="portrait-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
+      </a>
+      <a class="portrait" data-equipe="1" data-champ="linkedin" href="https://www.linkedin.com/in/rapha%C3%ABl-chouraqui/" target="_blank" rel="noopener">
+        <span class="portrait-photo">
+          <picture>
+            <source type="image/webp" srcset="assets/photos/raphael-400.webp 400w, assets/photos/raphael-800.webp 800w" sizes="(max-width:520px) 100vw, (max-width:900px) 50vw, 26vw">
+            <img src="assets/photos/raphael-800.jpg" alt="" decoding="async" width="800" height="800" style="view-transition-name:vt-raphael">
+          </picture>
+        </span>
+        <h2 class="portrait-nom" data-equipe="1" data-champ="nom">Raphaël Chouraqui</h2>
+        <span class="portrait-role" data-equipe="1" data-champ="role"></span>
+        <span class="portrait-bio" data-equipe="1" data-champ="bio"></span>
+        <span class="portrait-lien"><img src="assets/logos/linkedin-couleur.webp" alt="" width="20" height="21">Profil LinkedIn</span>
+      </a>
     </div>
   </section>
 

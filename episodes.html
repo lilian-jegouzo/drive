@@ -59,17 +59,22 @@
 <!-- fin:barre -->
 
 <main id="contenu">
-  <section class="page-tete" aria-labelledby="titre">
-    <div class="page-tete-texte">
-      <h1 id="titre" class="page-titre" data-revele>Épisodes</h1>
-      <p class="page-chapo" data-revele style="--i:1">Des conversations en entier, filmées le temps d’un trajet. On les regarde ici, sans quitter le site, ou sur YouTube.</p>
-      <div class="actions" data-revele style="--i:2">
-        <a class="bouton bouton-marine" data-lien="youtube" href="#">S’abonner sur YouTube</a>
-        <a class="bouton bouton-ligne" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>
-      </div>
+  <section class="tete tete-cine" aria-labelledby="titre">
+    <div class="tete-image" aria-hidden="true">
+      <picture>
+        <source media="(max-width:700px)" type="image/webp" srcset="assets/photos/route-600.webp 600w, assets/photos/route-900.webp 900w, assets/photos/route-1300.webp 1300w" sizes="100vw">
+        <source type="image/webp" srcset="assets/photos/route-large-960.webp 960w, assets/photos/route-large-1600.webp 1600w, assets/photos/route-large-2400.webp 2400w" sizes="100vw">
+        <img src="assets/photos/route-large-1600.jpg" alt="" decoding="async" fetchpriority="high" width="1600" height="900" style="view-transition-name:vt-episodes">
+      </picture>
     </div>
-    <div class="page-3d" data-objet3d="lecture" aria-hidden="true">
-      <img class="page-3d-affiche" src="assets/photos/objet-lecture.webp" alt="" width="900" height="900" decoding="async">
+    <div class="tete-cine-texte">
+      <p class="tete-etat" data-revele><span class="tete-point" aria-hidden="true"></span><span data-etat-episodes>Premier épisode en préparation</span></p>
+      <h1 id="titre" class="page-titre" data-revele style="--i:1">Épisodes</h1>
+      <p class="page-chapo" data-revele style="--i:2">Des conversations en entier, filmées le temps d’un trajet. On les regarde ici, sans quitter le site, ou sur YouTube.</p>
+      <div class="actions" data-revele style="--i:3">
+        <a class="bouton bouton-or" data-lien="youtube" href="#">S’abonner sur YouTube</a>
+        <a class="bouton bouton-clair" href="#contact" data-objet="Proposer un invité">Proposer un invité</a>
+      </div>
     </div>
   </section>
 
@@ -186,9 +191,7 @@
   </div>
 </dialog>
 
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="contenu.js"></script>
 <script src="site.js"></script>
-<script type="module" src="page3d.js"></script>
 </body>
 </html>

@@ -14,14 +14,14 @@
   var contact = document.getElementById('contact') ? '#contact' : accueil + '#contact';
   var survolFin = matchMedia('(hover: hover) and (pointer: fine)').matches;
   // une photo en WebP (plusieurs tailles) avec une version JPEG de repli
-  var photo = function(nom, tailles, sizes, alt, cls){
+  var photo = function(nom, tailles, sizes, alt, cls, attrs){
     if(!nom) return '';
     var src = tailles.map(function(w){return nom+'-'+w+'.webp '+w+'w';}).join(', ');
-    return '<picture><source type="image/webp" srcset="'+src+'" sizes="'+sizes+'"><img'+(cls?' class="'+cls+'"':'')+' src="'+nom+'-'+tailles[1]+'.jpg" alt="'+esc(alt||'')+'" loading="lazy" decoding="async"></picture>';
+    return '<picture><source type="image/webp" srcset="'+src+'" sizes="'+sizes+'"><img'+(cls?' class="'+cls+'"':'')+(attrs||'')+' src="'+nom+'-'+tailles[1]+'.jpg" alt="'+esc(alt||'')+'" loading="lazy" decoding="async"></picture>';
   };
   // tailles disponibles selon la photo (paysage : 960/1600/2400, sinon 600/900/1300)
   var TAILLES = {'assets/photos/voiture-nuit':[960,1600,2400],'assets/photos/terre-nuit':[960,1600,2400],'assets/photos/arriere':[960,1600,2400],'assets/photos/cotations':[600,1000,1600]};
-  var tailles = function(nom){ return TAILLES[nom] || [600,900,1300]; };
+  var tailles = function(nom){ return TAILLES[nom] || (/\/bande-/.test(nom) ? [800,1400,2000] : /\/lex-/.test(nom) ? [600,1200,2000] : [600,900,1300]); };
 
   if(D.logo !== 'droit') document.body.classList.add('logo-vitesse');
 
@@ -72,41 +72,31 @@
     });
   });
 
-  /* ---------- Thématiques : tous les univers en lignes, présentés de la même façon ---------- */
+  /* ---------- Thématiques : volets photo en haut de page, puis une bande par thème, photo en fond ---------- */
+  var lexiqueDe = function(id){ return ((D.lexique || {})[id] || []).length; };
+  var nbEps = function(id){ return (D.episodes || []).filter(function(e){ return e.theme === id; }).length; };
+  var CHIFFRES = ['Zéro','Un','Deux','Trois','Quatre','Cinq','Six','Sept','Huit','Neuf','Dix'];
+  var volets = $('#volets');
+  if(volets && themes.length){
+    volets.innerHTML = themes.map(function(t, i){
+      return '<a class="volet" href="#theme-'+esc(t.id)+'">'+(t.photo ? photo(t.photo, tailles(t.photo), '(max-width:900px) 30vw, 22vw', '', '', ' style="view-transition-name:vt-theme-'+i+'"') : '')+
+        '<span class="volet-nom">'+esc(t.nom)+'</span></a>';
+    }).join('');
+  }
   var univers = $('#univers');
   if(univers && themes.length){
-    // Sur écran tactile, pas de survol : chaque ligne montre sa photo en petit
-    univers.innerHTML = '<ul class="univers-liste'+(survolFin ? '' : ' vignettes')+'">'+themes.map(function(t, i){
-        return '<li data-revele style="--i:'+(i%3)+'"><div class="univers-ligne"'+(t.photo ? ' data-photo="'+esc(t.photo)+'"' : '')+'>'+
-          '<span class="univers-nom">'+esc(t.nom)+'</span>'+
-          (!survolFin ? '<span class="univers-vignette">'+(t.photo ? photo(t.photo, tailles(t.photo), '96px', '') : '')+'</span>' : '')+
-          '<span class="univers-phrase">'+esc(t.phrase)+'</span></div></li>';
-      }).join('')+'</ul>';
-
-    // Au survol d'une ligne, sa photo suit la souris (ordinateur seulement)
-    if(survolFin && !calme && $$('.univers-ligne[data-photo]').length){
-      var apercu = document.createElement('div'); apercu.className = 'univers-apercu'; apercu.setAttribute('aria-hidden','true');
-      apercu.innerHTML = '<img alt="">'; document.body.appendChild(apercu);
-      var img = apercu.firstChild, cx = 0, cy = 0, x = 0, y = 0, actif = false, boucle = 0;
-      var anime = function(){
-        var nx = x + (cx - x) * .16, ny = y + (cy - y) * .16, vx = nx - x; x = nx; y = ny;
-        apercu.style.transform = 'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+Math.max(-7, Math.min(7, vx * .3)).toFixed(2)+'deg)';
-        boucle = (actif || Math.abs(cx - x) > .5 || Math.abs(cy - y) > .5) ? requestAnimationFrame(anime) : 0;
-      };
-      var vers = function(e){ cx = e.clientX + 32; cy = e.clientY - apercu.offsetHeight / 2; };
-      $$('.univers-ligne[data-photo]').forEach(function(a){
-        var nom = a.dataset.photo;
-        a.addEventListener('pointerenter', function(e){
-          img.onerror = function(){ img.onerror = null; img.src = nom + '-900.jpg'; };
-          img.src = nom + '-600.webp';
-          vers(e); if(!apercu.classList.contains('vu')){ x = cx; y = cy; }
-          actif = true; apercu.classList.add('vu'); if(!boucle) boucle = requestAnimationFrame(anime);
-        });
-        a.addEventListener('pointermove', vers);
-        a.addEventListener('pointerleave', function(){ actif = false; apercu.classList.remove('vu'); });
-      });
-      addEventListener('scroll', function(){ if(actif){ actif = false; apercu.classList.remove('vu'); } }, {passive:true});
-    }
+    var titreUnivers = $('#titre-thematiques');
+    if(titreUnivers && CHIFFRES[themes.length]) titreUnivers.textContent = (themes.length > 1 ? CHIFFRES[themes.length] + ' univers' : 'Un univers');
+    univers.innerHTML = themes.map(function(t, i){
+      var fondBande = t.bande || t.photo, nl = lexiqueDe(t.id), ne = nbEps(t.id);
+      var liens = (ne ? '<a class="bande-lien" href="episodes.html#episodes?theme='+esc(t.id)+'">'+ne+' épisode'+(ne > 1 ? 's' : '')+'</a>' : '')+
+        (nl ? '<a class="bande-lien" href="ressources.html#lexique?theme='+esc(t.id)+'">Lexique · '+nl+' mot'+(nl > 1 ? 's' : '')+'</a>' : '');
+      return '<article class="bande" id="theme-'+esc(t.id)+'" data-revele style="--i:'+(i%2)+'">'+
+        (fondBande ? '<div class="bande-image" aria-hidden="true">'+photo(fondBande, t.bande ? [800,1400,2000] : tailles(fondBande), '(max-width:700px) 100vw, 72vw', '')+'</div>' : '')+
+        '<div class="bande-texte"><h3 class="bande-nom">'+esc(t.nom)+'</h3>'+
+        (t.phrase ? '<p class="bande-phrase">'+esc(t.phrase)+'</p>' : '')+
+        (liens ? '<p class="bande-liens">'+liens+'</p>' : '')+'</div></article>';
+    }).join('');
   }
 
   /* ---------- Filtres par thématique (épisodes, articles) ---------- */
@@ -147,6 +137,8 @@
       '<span class="ep-invite">'+esc(e.invite)+(e.role?', '+esc(e.role):'')+'</span>'+
       (e.resume ? '<span class="ep-resume">'+esc(e.resume)+'</span>' : '')+'</a>';
   };
+  var etatEps = $('[data-etat-episodes]');
+  if(etatEps && eps.length) etatEps.textContent = eps.length + (eps.length > 1 ? ' épisodes en ligne' : ' épisode en ligne');
   if(boite){
     if(!eps.length){
       var aVenir = themes.map(function(t){ return '<li>'+esc(t.nom)+'</li>'; }).join('');
@@ -154,7 +146,7 @@
         '<p>On prépare les premiers tournages. Abonnez-vous pour voir le premier épisode à sa sortie.</p>'+
         (aVenir ? '<div class="bientot-programme"><span>Au programme</span><ul>'+aVenir+'</ul></div>' : '')+
         (L.youtube ? '<a class="bouton bouton-or" href="'+esc(L.youtube)+'" target="_blank" rel="noopener">S’abonner sur YouTube</a>' : '<a class="bouton bouton-or" href="'+contact+'" data-objet="Proposer un invité">Proposer un invité</a>')+
-        '</div><div class="bientot-image">'+photo('assets/photos/route',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra fixée sur le pare-brise, sur la route au coucher du soleil')+'</div></div>';
+        '</div><div class="bientot-image">'+photo('assets/photos/tournage',[600,900,1300],'(max-width:820px) 100vw, 45vw','Une caméra qui filme une interview')+'</div></div>';
     } else {
       var max = +boite.getAttribute('data-max') || 0;
       var renduEps = function(id){
@@ -215,22 +207,38 @@
     }).join('') : '<p class="vide">Les premiers articles arrivent.</p>';
   });
 
-  /* ---------- Lexique : un onglet par thématique, et une recherche dans tous les lexiques ---------- */
-  var lex = D.lexique || {}, dl = $('#liste-lexique'), onglets = $('.lexique-onglets');
-  var champLex = $('#recherche-lexique'), videLex = $('.lexique-vide');
+  /* ---------- Lexique : une tuile photo par thème, la photo du thème en fond de section, un mot par carte ---------- */
+  var lex = D.lexique || {}, dl = $('#liste-lexique'), tuiles = $('.lex-themes'), fondsLex = $('.lexique-fonds');
+  var champLex = $('#recherche-lexique'), videLex = $('.lexique-vide'), hasard = $('.hasard');
   var idsLex = idsThemes.filter(function(id){ return lex[id] && lex[id].length; });
   Object.keys(lex).forEach(function(id){ if(idsLex.indexOf(id) < 0 && lex[id] && lex[id].length) idsLex.push(id); });
+  var photoLex = function(id){ var t = theme(id); return t ? (t.lexique || t.bande || t.photo || '') : ''; };
   if(dl && idsLex.length){
     var ongletLex = idsLex[0];
-    var ligne = function(l, id){ return '<dt>'+esc(l[0])+(id ? '<span class="lexique-theme">'+esc(nomTheme(id) || id)+'</span>' : '')+'</dt><dd>'+esc(l[1])+'</dd>'; };
+    // sans accents ni majuscules : « economie » trouve « Économie »
+    var simple = function(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    // surligne la recherche dans le texte, accents compris
+    var surligne = function(texte, q){
+      if(!q) return esc(texte);
+      var s = simple(texte), i = s.indexOf(q);
+      if(i < 0) return esc(texte);
+      return esc(texte.slice(0, i)) + '<mark>' + esc(texte.slice(i, i + q.length)) + '</mark>' + esc(texte.slice(i + q.length));
+    };
+    var carte = function(l, id, k, q, avecTheme){
+      return '<div class="mot" style="--i:'+Math.min(k, 12)+'" data-mot="'+esc(simple(l[0]))+'"><dt>'+surligne(l[0], q)+'</dt><dd>'+surligne(l[1], q)+
+        (avecTheme ? '<span class="mot-theme">'+esc(nomTheme(id) || id)+'</span>' : '')+'</dd></div>';
+    };
+    var montrerFond = function(id){
+      if(!fondsLex) return;
+      $$('.lexique-fonds img').forEach(function(img){ img.classList.toggle('actif', img.getAttribute('data-id') === id); });
+    };
+    var marquer = function(id){ $$('.lex-theme').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); }); };
     var renduLex = function(id){
       ongletLex = id;
-      dl.innerHTML = (lex[id] || []).map(function(l){ return ligne(l); }).join('');
+      dl.innerHTML = (lex[id] || []).map(function(l, k){ return carte(l, id, k, '', false); }).join('');
       if(videLex) videLex.textContent = '';
-      $$('.lexique-onglets .filtre').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+      marquer(id); montrerFond(id);
     };
-    // sans accents ni majuscules : « economie » trouve « Économie »
-    var simple = function(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     var chercher = function(){
       var q = simple(champLex.value.trim());
       if(!q){ renduLex(ongletLex); return; }
@@ -238,18 +246,53 @@
       idsLex.forEach(function(id){ lex[id].forEach(function(l){ if(simple(l[0]).indexOf(q) >= 0 || simple(l[1]).indexOf(q) >= 0) trouves.push([l, id]); }); });
       // les mots dont le nom commence par la recherche passent en premier
       trouves.sort(function(x, y){ return (simple(x[0][0]).indexOf(q) === 0 ? 0 : 1) - (simple(y[0][0]).indexOf(q) === 0 ? 0 : 1); });
-      dl.innerHTML = trouves.map(function(x){ return ligne(x[0], x[1]); }).join('');
-      $$('.lexique-onglets .filtre').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      dl.innerHTML = trouves.map(function(x, k){ return carte(x[0], x[1], k, q, true); }).join('');
+      marquer('');
       if(videLex) videLex.textContent = trouves.length ? (trouves.length + (trouves.length > 1 ? ' mots trouvés.' : ' mot trouvé.')) : 'Aucun mot ne correspond. Essayez avec un autre mot.';
     };
-    if(onglets && idsLex.length > 1){
-      onglets.hidden = false;
-      onglets.innerHTML = idsLex.map(function(id){ return '<button type="button" class="filtre" data-id="'+esc(id)+'" aria-pressed="false">'+esc(nomTheme(id) || id)+'</button>'; }).join('');
-      onglets.addEventListener('click', function(e){ var b = e.target.closest('.filtre'); if(!b) return; if(champLex) champLex.value = ''; renduLex(b.dataset.id); });
+    if(fondsLex) fondsLex.innerHTML = idsLex.map(function(id){
+      var p = photoLex(id); return p ? photo(p, [600,1200], '100vw', '', '', ' data-id="'+esc(id)+'"') : '';
+    }).join('');
+    if(tuiles && idsLex.length > 1){
+      tuiles.hidden = false;
+      tuiles.innerHTML = idsLex.map(function(id){
+        var p = photoLex(id), n = lex[id].length;
+        return '<button type="button" class="lex-theme" data-id="'+esc(id)+'" aria-pressed="false">'+(p ? photo(p, tailles(p), '(max-width:820px) 45vw, 20vw', '') : '')+
+          '<span class="lex-theme-nom">'+esc(nomTheme(id) || id)+'</span><span class="lex-theme-nb">'+n+' mot'+(n > 1 ? 's' : '')+'</span></button>';
+      }).join('');
+      tuiles.addEventListener('click', function(e){
+        var b = e.target.closest('.lex-theme'); if(!b) return;
+        if(champLex) champLex.value = '';
+        renduLex(b.dataset.id);
+        if(history.replaceState) history.replaceState(null, '', '#lexique?theme=' + b.dataset.id);
+      });
     }
     if(champLex) champLex.addEventListener('input', chercher);
+    // Un mot au hasard : on ouvre son thème et on le met en avant
+    if(hasard){
+      hasard.hidden = false;
+      hasard.addEventListener('click', function(){
+        var tous = []; idsLex.forEach(function(id){ lex[id].forEach(function(l){ tous.push([l, id]); }); });
+        var x = tous[Math.floor(Math.random() * tous.length)];
+        if(champLex) champLex.value = '';
+        renduLex(x[1]);
+        var c = dl.querySelector('[data-mot="'+simple(x[0][0]).replace(/"/g, '')+'"]');
+        if(c){
+          c.classList.add('eclaire');
+          var b = c.getBoundingClientRect();
+          if(b.top < 80 || b.bottom > innerHeight) c.scrollIntoView({behavior: calme ? 'auto' : 'smooth', block:'center'});
+          setTimeout(function(){ c.classList.remove('eclaire'); }, 2600);
+        }
+      });
+    }
+    filtres.lexique = function(id){ if(lex[id]){ if(champLex) champLex.value = ''; renduLex(id); } };
     renduLex(idsLex[0]);
   }
+  // Les tuiles du haut de la page Ressources : combien d'articles, combien de mots
+  var infoArts = $('[data-info="articles"]'), infoLex = $('[data-info="lexique"]');
+  var nArts = (D.articles || []).length, nMots = idsLex.reduce(function(s, id){ return s + lex[id].length; }, 0);
+  if(infoArts && nArts) infoArts.textContent = nArts + (nArts > 1 ? ' articles à lire' : ' article à lire');
+  if(infoLex && nMots) infoLex.textContent = nMots + ' mots, ' + idsLex.length + (idsLex.length > 1 ? ' thématiques' : ' thématique');
 
   /* ---------- Réseaux : les derniers extraits (contenu.js > extraits), affichés dès qu'il y en a ---------- */
   var extraits = (D.extraits || []).filter(function(x){ return x && x.lien; });
@@ -266,7 +309,7 @@
 
   /* ---------- Adresse avec filtre (#episodes?theme=tech) : on filtre, puis on descend à la section ---------- */
   var suivreAdresse = function(){
-    var m = /^#(episodes|articles)\?theme=([\w-]+)$/.exec(location.hash);
+    var m = /^#(episodes|articles|lexique)\?theme=([\w-]+)$/.exec(location.hash);
     if(!m) return;
     if(filtres[m[1]]) filtres[m[1]](m[2], false);
     var sec = document.getElementById(m[1]);
@@ -359,36 +402,15 @@
     addEventListener('resize', bouge); bouge();
   }
 
-  /* ---------- Qui sommes-nous : les cartes s'inclinent au défilement, et vers la souris sur ordinateur ---------- */
-  var cartesEquipe = $$('.membre-carte');
-  if(cartesEquipe.length && !calme){
-    var etats = cartesEquipe.map(function(c, i){ return {c:c, cote: i % 2 ? 1 : -1, rx:0, ry:0, tx:0, ty:0, gx:50, gy:30, souris:null}; });
-    var anim = 0, vue = false;
-    var pas = function(){
-      var h = innerHeight, bouge = false;
-      etats.forEach(function(e){
-        var r = e.c.getBoundingClientRect();
-        // défilement : la carte arrive inclinée et se redresse au milieu de l'écran
-        var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - h / 2) / (h * .55)));
-        var rx = p * 12, ry = e.cote * p * 9;
-        if(e.souris){ rx = rx * .25 + (.5 - e.souris.y) * 20; ry = ry * .25 + (e.souris.x - .5) * 26; }
-        e.rx += (rx - e.rx) * .12; e.ry += (ry - e.ry) * .12;
-        var gx = e.souris ? e.souris.x * 100 : 50 - e.ry * 2.4, gy = e.souris ? e.souris.y * 100 : 30 + e.rx * 2;
-        e.gx += (gx - e.gx) * .15; e.gy += (gy - e.gy) * .15;
-        e.c.style.setProperty('--rx', e.rx.toFixed(2)); e.c.style.setProperty('--ry', e.ry.toFixed(2));
-        e.c.style.setProperty('--gx', e.gx.toFixed(1) + '%'); e.c.style.setProperty('--gy', e.gy.toFixed(1) + '%');
-        if(Math.abs(rx - e.rx) > .05 || Math.abs(ry - e.ry) > .05) bouge = true;
-      });
-      anim = bouge && vue ? requestAnimationFrame(pas) : 0;
-    };
-    var relance = function(){ if(!anim && vue) anim = requestAnimationFrame(pas); };
-    new IntersectionObserver(function(en){ vue = en[0].isIntersecting; relance(); }, {rootMargin:'120px 0px'}).observe($('.membres'));
-    addEventListener('scroll', relance, {passive:true}); addEventListener('resize', relance);
-    if(survolFin) etats.forEach(function(e){
-      e.c.addEventListener('pointermove', function(ev){ var r = e.c.getBoundingClientRect(); e.souris = {x:(ev.clientX - r.left) / r.width, y:(ev.clientY - r.top) / r.height}; e.c.classList.add('survol'); relance(); });
-      e.c.addEventListener('pointerleave', function(){ e.souris = null; e.c.classList.remove('survol'); relance(); });
+  /* ---------- Passage d'une carte de l'accueil à sa page : la photo de la carte devient celle du haut de la page ---------- */
+  // (navigateurs récents seulement ; ailleurs, la page change simplement)
+  var vtCartes = $$('[data-vt]');
+  if(vtCartes.length){
+    var vtEffacer = function(){ vtCartes.forEach(function(i){ i.style.viewTransitionName = ''; }); };
+    $$('.suite-carte').forEach(function(c){
+      c.addEventListener('click', function(){ vtEffacer(); Array.prototype.forEach.call(c.querySelectorAll('[data-vt]'), function(i){ i.style.viewTransitionName = i.getAttribute('data-vt'); }); });
     });
-    pas();
+    addEventListener('pageshow', vtEffacer);
   }
 
   /* ---------- Cartes photo : inclinaison 3D qui suit la souris, reflet lumineux ---------- */

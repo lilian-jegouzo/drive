@@ -27,19 +27,21 @@ window.DRIVE = {
   },
 
   /* THÉMATIQUES : les univers de DRIVE, dans l'ordre d'affichage, tous présentés de la même façon.
-     id     = un mot court sans accent (sert aux filtres et aux adresses, ex. #episodes?theme=tech)
-     photo  = une photo du dossier assets/photos, sans la taille ni l'extension (facultatif) */
+     id      = un mot court sans accent (sert aux filtres et aux adresses, ex. #episodes?theme=tech)
+     photo   = la photo en hauteur (en-tête de la page Thématiques), du dossier assets/photos, sans la taille ni l'extension
+     bande   = la photo en largeur, en fond du thème sur la page Thématiques (sinon : photo)
+     lexique = la photo du thème dans le lexique, différente de la précédente (sinon : bande) */
   themes: [
-    { id: 'finance',    nom: 'Finance',           photo: 'assets/photos/marches',
-      phrase: 'Des gens de la banque, des marchés ou de l’investissement racontent leur quotidien.' },
-    { id: 'tech',       nom: 'Tech',              photo: 'assets/photos/ordinateur',
-      phrase: 'Des gens qui fabriquent des logiciels, des puces ou des modèles d’IA, et ceux qui les financent.' },
-    { id: 'entreprendre', nom: 'Entreprendre',    photo: 'assets/photos/equipe',
-      phrase: 'Des fondateurs racontent comment ils ont lancé leur entreprise, et ce qui a coincé.' },
-    { id: 'economie',   nom: 'Économie',          photo: 'assets/photos/billets',
-      phrase: 'Ce que les taux et l’inflation changent pour les entreprises et pour notre épargne.' },
-    { id: 'societe',    nom: 'Société',           photo: 'assets/photos/foule',
-      phrase: 'Des sportifs, des artistes ou des journalistes qui racontent leur parcours.' }
+    { id: 'finance',      nom: 'Finance',      photo: 'assets/photos/marches',    bande: 'assets/photos/bande-finance',      lexique: 'assets/photos/lex-finance',
+      phrase: 'La banque, les marchés et l’investissement, expliqués par ceux qui y travaillent.' },
+    { id: 'tech',         nom: 'Tech',         photo: 'assets/photos/ordinateur', bande: 'assets/photos/bande-tech',         lexique: 'assets/photos/lex-tech',
+      phrase: 'Les logiciels et l’intelligence artificielle, vus par ceux qui les fabriquent.' },
+    { id: 'entreprendre', nom: 'Entreprendre', photo: 'assets/photos/equipe',     bande: 'assets/photos/bande-entreprendre', lexique: 'assets/photos/lex-entreprendre',
+      phrase: 'Créer son entreprise, la faire grandir, et ce qu’on apprend en chemin.' },
+    { id: 'economie',     nom: 'Économie',     photo: 'assets/photos/billets',    bande: 'assets/photos/bande-economie',     lexique: 'assets/photos/lex-economie',
+      phrase: 'Comment fonctionne l’économie d’un pays : la croissance, l’emploi, les prix.' },
+    { id: 'societe',      nom: 'Société',      photo: 'assets/photos/foule',      bande: 'assets/photos/bande-societe',      lexique: 'assets/photos/lex-societe',
+      phrase: 'Le sport, la culture, les médias et l’éducation, racontés par ceux qui en vivent.' }
   ],
 
   /* ÉPISODES : copier le bloc d'exemple ci-dessous (sans les lignes de commentaire qui l'entourent),

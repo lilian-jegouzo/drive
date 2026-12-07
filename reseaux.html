@@ -59,30 +59,26 @@
 <!-- fin:barre -->
 
 <main id="contenu">
-  <section class="page-tete" aria-labelledby="titre">
-    <div class="page-tete-texte">
+  <section class="tete tete-reseaux sombre" aria-labelledby="titre">
+    <div class="fond" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w, assets/photos/terre-nuit-2400.webp 2400w" sizes="100vw">
+        <img src="assets/photos/terre-nuit-1600.jpg" alt="" decoding="async" fetchpriority="high" width="1600" height="1065" style="view-transition-name:vt-reseaux">
+      </picture>
+    </div>
+    <div class="tete-reseaux-texte">
       <h1 id="titre" class="page-titre" data-revele>Réseaux</h1>
       <p class="page-chapo" data-revele style="--i:1">Les épisodes en entier sont sur YouTube, les extraits sur TikTok, Instagram et LinkedIn. Suivez DRIVE là où vous êtes déjà.</p>
       <div class="actions" data-revele style="--i:2">
-        <a class="bouton bouton-marine" data-lien="youtube" href="#">S’abonner sur YouTube</a>
-        <a class="bouton bouton-ligne" href="#comptes">Tous nos comptes</a>
+        <a class="bouton bouton-or" data-lien="youtube" href="#">S’abonner sur YouTube</a>
+        <a class="bouton bouton-clair" href="#comptes">Tous nos comptes</a>
       </div>
-    </div>
-    <div class="page-3d" data-objet3d="telephone" aria-hidden="true">
-      <img class="page-3d-affiche" src="assets/photos/objet-telephone.webp" alt="" width="900" height="900" decoding="async">
     </div>
   </section>
 
   <section id="comptes" class="bloc sombre reseaux-bloc" aria-labelledby="titre-comptes">
-    <div class="fond parallaxe" aria-hidden="true">
-      <picture>
-        <source type="image/webp" srcset="assets/photos/terre-nuit-960.webp 960w, assets/photos/terre-nuit-1600.webp 1600w, assets/photos/terre-nuit-2400.webp 2400w" sizes="100vw">
-        <img src="assets/photos/terre-nuit-1600.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1065">
-      </picture>
-    </div>
     <div class="bloc-tete">
       <h2 id="titre-comptes" data-revele>Nos comptes</h2>
-      <p class="bloc-chapo" data-revele>Partout, le même identifiant&nbsp;: drivelemedia. Choisissez le réseau où vous passez le plus de temps.</p>
     </div>
     <div class="reseaux">
       <a class="reseau" data-reseau="youtube" data-revele style="--i:0">
@@ -213,7 +209,6 @@
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="contenu.js"></script>
 <script src="site.js"></script>
-<script type="module" src="page3d.js"></script>
 <script type="module" src="reseaux3d.js"></script>
 </body>
 </html>
