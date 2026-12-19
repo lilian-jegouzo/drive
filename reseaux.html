@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-X1C/zBSV4pEZDTwnTt1xBTqswqmuAflNagMDyo7FL7I=' 'sha256-pE/4ghC8WEuce936D0lGxcDwUajXuy6+evAXRbkJ9wk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; connect-src 'self' data: blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Réseaux · DRIVE</title>
 <meta name="description" content="Suivre DRIVE : les épisodes en entier sur YouTube, les extraits sur TikTok, Instagram et LinkedIn.">
@@ -159,16 +161,16 @@
           <label><input type="radio" name="objet" value="Autre"><span>Autre</span></label>
         </fieldset>
         <div class="champs-duo">
-          <label class="champ"><span>Prénom et nom</span><input name="nom" autocomplete="name" required></label>
-          <label class="champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+          <label class="champ"><span>Prénom et nom</span><input name="nom" autocomplete="name" maxlength="120" required></label>
+          <label class="champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
         </div>
         <div class="champs-duo">
-          <label class="champ"><span data-libelle="fonction">Entreprise et fonction</span><input name="fonction" autocomplete="organization-title" placeholder="Ex. trader, fondatrice, chercheur"></label>
+          <label class="champ"><span data-libelle="fonction">Entreprise et fonction</span><input name="fonction" autocomplete="organization-title" maxlength="160" placeholder="Ex. trader, fondatrice, chercheur"></label>
           <label class="champ"><span data-libelle="domaine">Votre domaine</span>
             <select name="domaine" id="champ-domaine"><option value="">Choisir</option></select>
           </label>
         </div>
-        <label class="champ"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+        <label class="champ"><span>Message</span><textarea name="message" rows="4" maxlength="4000" required></textarea></label>
         <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="bouton bouton-or" type="submit">Envoyer</button>
         <p class="form-etat" role="status" aria-live="polite"></p>
